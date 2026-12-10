@@ -1,0 +1,38 @@
+{
+  "name": "@vantages/acta-calculators",
+  "version": "1.9.0",
+  "type": "module",
+  "description": "Zero-debit EU AI Act 4-tier risk classifier, Art. 99 penalty ceiling estimator, and quote simulator for EmDash.",
+  "main": "./backend.js",
+  "exports": {
+    ".": "./backend.js",
+    "./sandbox": "./src/plugin.ts"
+  },
+  "files": [
+    "backend.js",
+    "backend.d.ts",
+    "src",
+    "manifest.json",
+    "emdash-plugin.jsonc",
+    "PROVENANCE.json",
+    "icon.png",
+    "images",
+    "docs",
+    "screenshots",
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "author": "Ioan Ciprian Popa | Managing Partner / Vantages Applied AI",
+  "keywords": [
+    "emdash",
+    "cms",
+    "plugin",
+    "governance",
+    "acta-calculators"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vantages-ai/acta-emdash-plugins.git",
+    "directory": "plugins/acta-calculators"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://emdashcms.com/schemas/plugin/v1.json",
+  "slug": "acta-radar",
+  "name": "Acta Radar",
+  "version": "1.9.2",
+  "publisher": "did:web:vantages.app",
+  "repo": "https://github.com/vantages-ai/acta-emdash-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "emdash",
+    "ai-governance",
+    "agent-readiness",
+    "acta-radar",
+    "drift-sentinel"
+  ],
+  "author": {
+    "name": "Vantages Applied AI",
+    "url": "https://vantages.app"
+  },
+  "security": {
+    "email": "security@vantages.app",
+    "url": "https://vantages.app/security"
+  },
+  "description": "Tenant-scoped agent readiness reports, watchlist alerts, drift inspection, and /bot triage lanes for EmDash.",
+  "capabilities": [
+    "content:read",
+    "schema:read",
+    "network:request:unrestricted"
+  ],
+  "allowedHosts": [],
+  "storage": {
+    "radar_findings": {
+      "indexes": [
+        "tenantId",
+        "visibility",
+        [
+          "tenantId",
+          "createdAt"
+        ],
+        [
+          "visibility",
+          "createdAt"
+        ]
+      ]
+    },
+    "radar_watchlist_alerts": {
+      "indexes": [
+        "tenantId",
+        [
+          "tenantId",
+          "status"
+        ]
+      ]
+    },
+    "radar_watchlists": {
+      "indexes": [
+        "tenantId",
+        [
+          "tenantId",
+          "domain"
+        ]
+      ]
+    }
+  },
+  "admin": {
+    "pages": [
+      {
+        "path": "/radar",
+        "label": "Acta Radar",
+        "icon": "activity",
+        "group": "Governance"
+      }
+    ],
+    "widgets": [
+      {
+        "id": "radar-summary",
+        "title": "Agent Readiness & Watchlist",
+        "size": "half"
+      }
+    ],
+    "settingsSchema": {
+      "cloudflareAccountId": {
+        "type": "string",
+        "label": "Cloudflare Account ID (optional Engine 2 BYO)",
+        "default": ""
+      },
+      "cloudflareApiToken": {
+        "type": "secret",
+        "label": "Cloudflare URL Scanner v2 API Token (optional BYO)"
+      },
+      "allowPublicCfScans": {
+        "type": "boolean",
+        "label": "Allow Engine 2 Public scans (requires verified ownership)",
+        "default": false
+      }
+    }
+  },
+  "sections": {
+    "description": {
+      "file": "./docs/registry/description.md"
+    },
+    "installation": {
+      "file": "./docs/registry/installation.md"
+    },
+    "faq": {
+      "file": "./docs/registry/faq.md"
+    },
+    "changelog": {
+      "file": "./docs/registry/changelog.md"
+    },
+    "security": {
+      "file": "./docs/registry/security.md"
+    }
+  },
+  "release": {
+    "requires": {
+      "env:emdash": ">=1.4.0"
+    },
+    "artifacts": {
+      "icon": {
+        "file": "./icon.png"
+      },
+      "banner": {
+        "file": "./images/banner.png"
+      }
+    }
+  }
+}

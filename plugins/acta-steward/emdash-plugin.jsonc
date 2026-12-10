@@ -1,0 +1,132 @@
+{
+  "$schema": "https://emdashcms.com/schemas/plugin/v1.json",
+  "slug": "acta-steward",
+  "name": "Acta Steward",
+  "version": "1.9.0",
+  "publisher": "did:web:vantages.app",
+  "repo": "https://github.com/vantages-ai/acta-emdash-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "emdash",
+    "eu-ai-act",
+    "article-4",
+    "acta-steward",
+    "ai-literacy"
+  ],
+  "author": {
+    "name": "Vantages Applied AI",
+    "url": "https://vantages.app"
+  },
+  "security": {
+    "email": "security@vantages.app",
+    "url": "https://vantages.app/security"
+  },
+  "description": "EU AI Act Art. 4 / Art. 14 / Role 20 governance attestation records, RFC 8785 digests, and EmDash Docs MCP helper.",
+  "capabilities": [
+    "content:read",
+    "schema:read"
+  ],
+  "allowedHosts": [],
+  "storage": {
+    "steward_art4": {
+      "indexes": []
+    },
+    "steward_templates": {
+      "indexes": [
+        "tenantId",
+        "kind",
+        "active"
+      ]
+    },
+    "steward_envelopes": {
+      "indexes": [
+        "tenantId",
+        "subjectHash",
+        "templateId",
+        "status",
+        "expiresAt"
+      ]
+    },
+    "steward_audit_events": {
+      "indexes": [
+        "tenantId",
+        "envelopeId",
+        "eventType",
+        "createdAt"
+      ]
+    }
+  },
+  "admin": {
+    "pages": [
+      {
+        "path": "/steward",
+        "label": "Acta Steward",
+        "icon": "book",
+        "group": "Governance"
+      }
+    ],
+    "widgets": [
+      {
+        "id": "steward-progress",
+        "title": "Art. 4 Steward Progress",
+        "size": "half"
+      }
+    ],
+    "settingsSchema": {
+      "consentVersion": {
+        "type": "string",
+        "label": "Attestation Consent Version",
+        "default": "2026.1"
+      },
+      "consentWording": {
+        "type": "string",
+        "label": "Attestation Consent Wording (non-eIDAS governance record)",
+        "default": "I confirm that I have reviewed this governance attestation record under EU AI Act Art. 4 and Art. 14 oversight rules. This is an internal governance attestation record, not an eIDAS electronic signature."
+      },
+      "expiryDays": {
+        "type": "number",
+        "label": "Attestation Validity Period (days)",
+        "default": 365,
+        "min": 30,
+        "max": 1825
+      },
+      "retentionSignedRecordsYears": {
+        "type": "number",
+        "label": "Attestation Record Retention (years)",
+        "default": 5,
+        "min": 1,
+        "max": 15
+      }
+    }
+  },
+  "sections": {
+    "description": {
+      "file": "./docs/registry/description.md"
+    },
+    "installation": {
+      "file": "./docs/registry/installation.md"
+    },
+    "faq": {
+      "file": "./docs/registry/faq.md"
+    },
+    "changelog": {
+      "file": "./docs/registry/changelog.md"
+    },
+    "security": {
+      "file": "./docs/registry/security.md"
+    }
+  },
+  "release": {
+    "requires": {
+      "env:emdash": ">=1.4.0"
+    },
+    "artifacts": {
+      "icon": {
+        "file": "./icon.png"
+      },
+      "banner": {
+        "file": "./images/banner.png"
+      }
+    }
+  }
+}

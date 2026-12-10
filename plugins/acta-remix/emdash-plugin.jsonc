@@ -1,0 +1,92 @@
+{
+  "$schema": "https://emdashcms.com/schemas/plugin/v1.json",
+  "slug": "acta-remix",
+  "name": "Acta Remix",
+  "version": "1.9.0",
+  "publisher": "did:web:vantages.app",
+  "repo": "https://github.com/vantages-ai/acta-emdash-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "emdash",
+    "ai-governance",
+    "draft-studio",
+    "acta-remix",
+    "role-20"
+  ],
+  "author": {
+    "name": "Vantages Applied AI",
+    "url": "https://vantages.app"
+  },
+  "security": {
+    "email": "security@vantages.app",
+    "url": "https://vantages.app/security"
+  },
+  "description": "Contributor-clamped E1..E6 Remix draft studio producing unsealed DRAFT_UNSEALED candidates pending Role >= 40 Steward review.",
+  "capabilities": [
+    "content:read",
+    "content:write"
+  ],
+  "allowedHosts": [],
+  "storage": {
+    "remix_dockets": {
+      "indexes": [
+        "appId"
+      ]
+    },
+    "remix_drafts": {
+      "indexes": [
+        "draftId",
+        "tenantId"
+      ]
+    },
+    "remix_templates": {
+      "indexes": [
+        "tenantId",
+        "templateKey",
+        "version",
+        "stage"
+      ]
+    }
+  },
+  "admin": {
+    "pages": [
+      {
+        "path": "/remix",
+        "label": "Acta Remix",
+        "icon": "layers",
+        "group": "Governance"
+      }
+    ],
+    "widgets": []
+  },
+  "sections": {
+    "description": {
+      "file": "./docs/registry/description.md"
+    },
+    "installation": {
+      "file": "./docs/registry/installation.md"
+    },
+    "faq": {
+      "file": "./docs/registry/faq.md"
+    },
+    "changelog": {
+      "file": "./docs/registry/changelog.md"
+    },
+    "security": {
+      "file": "./docs/registry/security.md"
+    }
+  },
+  "release": {
+    "requires": {
+      "env:emdash": ">=1.4.0"
+    },
+    "artifacts": {
+      "icon": {
+        "file": "./icon.png"
+      },
+      "banner": {
+        "file": "./images/banner.png"
+      }
+    }
+  }
+}

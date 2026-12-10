@@ -1,0 +1,22 @@
+Vantages Applied AI -- @vantages/acta-radar (v1.8.0)
+Upstream Attribution & Provenance NOTICE (STAGE-SEN-591 R3)
+
+This first-party EmDash plugin consolidates and replaces four adapted registry plugins
+with pure AI Governance, Compliance Evidence, Inventory, and Single-Origin Redirect Guard
+capabilities. Original upstream registry works acknowledged:
+
+1. agent-ready (r_cxfol4l53etngyir, v0.1.0)
+   Upstream Publisher DID: did:plc:fk3sarba5elb3q26v7gkgz74
+   Absorbed concept: Bounded 15-row Block Kit table cap & CMS readiness diagnostics.
+
+2. vcompliance (r_qn4lr6so4cigwc7s, v1.0.0)
+   Upstream Publisher DID: did:plc:ismjxguhz6v4xhywwowon2ym
+   Absorbed concept: Multi-collection governance evidence evaluation (refactored to 10 pure GOV-* rules).
+
+3. veprompts (r_fcovfnmarjledxrf, v1.0.0)
+   Upstream Publisher DID: did:plc:ismjxguhz6v4xhywwowon2ym
+   Absorbed concept: Searchable D1 Governance Inventory (refactored to dynamic schema.listCollections).
+
+4. redirect-map-review (r_jfjqtrqqojppofnz, v0.1.0)
+   Upstream Publisher DID: did:plc:3g3mjpfnhqr4icd3ukfgyz4s
+   Absorbed concept: Literal source,target CSV loop, 2-hop chain, and single-origin RULE-ZERO-SPA-DRIFT audit.

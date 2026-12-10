@@ -1,0 +1,188 @@
+{
+  "id": "r_ieznhgeueemaotfd",
+  "version": "1.9.0",
+  "declaredAccess": {
+    "content": {
+      "read": {}
+    },
+    "schema": {
+      "read": {}
+    }
+  },
+  "capabilities": [
+    "content:read",
+    "schema:read"
+  ],
+  "allowedHosts": [],
+  "storage": {
+    "steward_art4": {
+      "indexes": []
+    },
+    "steward_templates": {
+      "indexes": [
+        "tenantId",
+        "kind",
+        "active"
+      ]
+    },
+    "steward_envelopes": {
+      "indexes": [
+        "tenantId",
+        "subjectHash",
+        "templateId",
+        "status",
+        "expiresAt"
+      ]
+    },
+    "steward_audit_events": {
+      "indexes": [
+        "tenantId",
+        "envelopeId",
+        "eventType",
+        "createdAt"
+      ]
+    }
+  },
+  "hooks": [],
+  "routes": [
+    {
+      "name": "admin",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read_drafts"
+    },
+    {
+      "name": "health",
+      "methods": [
+        "GET"
+      ],
+      "public": true
+    },
+    {
+      "name": "attestation-status",
+      "methods": [
+        "GET"
+      ],
+      "public": true
+    },
+    {
+      "name": "mcp/attestations",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "guide",
+      "methods": [
+        "GET"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "search-docs",
+      "methods": [
+        "GET"
+      ],
+      "permission": "content:read"
+    }
+  ],
+  "admin": {
+    "settingsSchema": {
+      "consentVersion": {
+        "label": "Attestation Consent Version",
+        "type": "string",
+        "default": "2026.1"
+      },
+      "consentWording": {
+        "label": "Attestation Consent Wording (non-eIDAS governance record)",
+        "type": "string",
+        "default": "I confirm that I have reviewed this governance attestation record under EU AI Act Art. 4 and Art. 14 oversight rules. This is an internal governance attestation record, not an eIDAS electronic signature."
+      },
+      "expiryDays": {
+        "label": "Attestation Validity Period (days)",
+        "type": "number",
+        "default": 365,
+        "min": 30,
+        "max": 1825
+      },
+      "retentionSignedRecordsYears": {
+        "label": "Attestation Record Retention (years)",
+        "type": "number",
+        "default": 5,
+        "min": 1,
+        "max": 15
+      }
+    },
+    "pages": [
+      {
+        "path": "/steward",
+        "label": "Acta Steward",
+        "icon": "book",
+        "group": "Governance"
+      }
+    ],
+    "widgets": [
+      {
+        "id": "steward-progress",
+        "title": "Art. 4 Steward Progress",
+        "size": "half"
+      }
+    ]
+  },
+  "mcp": {
+    "tools": [
+      {
+        "name": "acta_steward_attestations",
+        "description": "Query EU AI Act Art. 4, Art. 14, and Role 20 governance attestation records and templates for the current tenant (read-only, 0 Cr).",
+        "route": "mcp/attestations",
+        "permission": "content:read",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "art4",
+                "art14",
+                "role20"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "ACTIVE",
+                "EXPIRED",
+                "REVOKED"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "pluginId": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "creditsDebited": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    ]
+  }
+}

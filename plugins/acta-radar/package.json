@@ -1,0 +1,38 @@
+{
+  "name": "@vantages/acta-radar",
+  "version": "1.9.2",
+  "type": "module",
+  "description": "Tenant-scoped agent readiness reports, watchlist alerts, drift inspection, and /bot triage lanes for EmDash.",
+  "main": "./backend.js",
+  "exports": {
+    ".": "./backend.js",
+    "./sandbox": "./src/plugin.ts"
+  },
+  "files": [
+    "backend.js",
+    "backend.d.ts",
+    "src",
+    "manifest.json",
+    "emdash-plugin.jsonc",
+    "PROVENANCE.json",
+    "icon.png",
+    "images",
+    "docs",
+    "screenshots",
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "author": "Ioan Ciprian Popa | Managing Partner / Vantages Applied AI",
+  "keywords": [
+    "emdash",
+    "cms",
+    "plugin",
+    "governance",
+    "acta-radar"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vantages-ai/acta-emdash-plugins.git",
+    "directory": "plugins/acta-radar"
+  }
+}

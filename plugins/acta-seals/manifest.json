@@ -1,0 +1,652 @@
+{
+  "id": "r_wrlaqngqttpwu6wv",
+  "version": "1.10.3",
+  "declaredAccess": {
+    "content": {
+      "read": {},
+      "revisionsRead": {},
+      "publish": {},
+      "policy": {}
+    },
+    "schema": {
+      "read": {}
+    },
+    "network": {
+      "request": {
+        "allowedHosts": [
+          "vantages.app"
+        ]
+      }
+    }
+  },
+  "capabilities": [
+    "content:read",
+    "content:revisions:read",
+    "content:publish",
+    "schema:read",
+    "hooks.content-policy:register",
+    "network:request"
+  ],
+  "allowedHosts": [
+    "vantages.app"
+  ],
+  "storage": {
+    "seals": {
+      "indexes": [
+        "state",
+        "collection",
+        "due",
+        "active",
+        "expiresAt",
+        [
+          "active",
+          "expiresAt"
+        ]
+      ]
+    },
+    "seals_settings": {
+      "indexes": [
+        "tenantId"
+      ]
+    },
+    "seal_submissions": {
+      "indexes": [
+        "status",
+        "collection",
+        "submittedAt"
+      ]
+    }
+  },
+  "hooks": [
+    "plugin:install",
+    "plugin:activate",
+    "plugin:deactivate",
+    "content:afterSave",
+    "content:beforePublish",
+    "content:beforeSchedule",
+    "content:afterPublish",
+    "content:afterUnpublish",
+    "content:afterDelete",
+    "cron"
+  ],
+  "routes": [
+    {
+      "name": "admin",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read_drafts"
+    },
+    {
+      "name": "editor/seal",
+      "methods": [
+        "POST"
+      ],
+      "permission": "content:edit_own"
+    },
+    {
+      "name": "mcp/docket",
+      "methods": [
+        "POST"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "mcp/submit-approval",
+      "methods": [
+        "POST"
+      ],
+      "permission": "content:edit_own_drafts"
+    },
+    {
+      "name": "mcp/request-seal",
+      "methods": [
+        "POST"
+      ],
+      "permission": "content:edit_any"
+    },
+    {
+      "name": "mcp/changes",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "mcp/send-back",
+      "methods": [
+        "POST"
+      ],
+      "permission": "content:edit_any"
+    },
+    {
+      "name": "mcp/queue",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "settings",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:edit_any"
+    },
+    {
+      "name": "health",
+      "methods": [
+        "GET"
+      ],
+      "public": true
+    },
+    {
+      "name": "counter-sign",
+      "methods": [
+        "POST"
+      ],
+      "request": {
+        "body": "json",
+        "headers": [
+          "x-vos-room-key"
+        ]
+      },
+      "public": true
+    },
+    {
+      "name": "hydrate-corpus",
+      "methods": [
+        "POST"
+      ],
+      "request": {
+        "body": "text",
+        "headers": [
+          "x-vos-room-key"
+        ]
+      },
+      "public": true
+    },
+    {
+      "name": "ping-intake",
+      "methods": [
+        "POST"
+      ],
+      "request": {
+        "body": "json",
+        "headers": [
+          "x-vos-room-key",
+          "x-vos-domain-key"
+        ]
+      },
+      "public": true
+    }
+  ],
+  "mcp": {
+    "tools": [
+      {
+        "name": "acta_seals_docket_overview",
+        "description": "Inspect pending editorial approvals, review freshness schedule, expiring content, and Hash-Locked seal posture.",
+        "route": "mcp/docket",
+        "permission": "content:read",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "collection": {
+              "type": "string",
+              "description": "Optional collection slug filter (posts, pages, docs, atlas, listings, sigils)."
+            },
+            "state": {
+              "type": "string",
+              "description": "Optional seal/review state filter (PENDING_APPROVAL, APPROVED_GUARDED, SEALED_ACTIVE, VOIDED_ON_DRIFT, REVIEW_OVERDUE, EXPIRED_DUE)."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "error": {
+              "type": "string"
+            },
+            "pluginId": {
+              "type": "string"
+            },
+            "gateMode": {
+              "type": "string"
+            },
+            "watchedCollections": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "counts": {
+              "type": "object",
+              "properties": {
+                "total": {
+                  "type": "integer"
+                },
+                "pendingApproval": {
+                  "type": "integer"
+                },
+                "approvedGuarded": {
+                  "type": "integer"
+                },
+                "sealedActive": {
+                  "type": "integer"
+                },
+                "voidedOrOverdue": {
+                  "type": "integer"
+                }
+              }
+            },
+            "items": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      {
+        "name": "acta_submit_for_editorial_approval",
+        "description": "Record a contributor editorial approval handover and RFC 8785 digest request without bypassing Role 50 gates.",
+        "route": "mcp/submit-approval",
+        "permission": "content:edit_own_drafts",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "collection",
+            "entryId"
+          ],
+          "properties": {
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "entryId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "due": {
+              "type": "string",
+              "description": "Optional ISO-8601 or YYYY-MM-DD review date."
+            },
+            "expiresAt": {
+              "type": "string",
+              "description": "Optional ISO-8601 or YYYY-MM-DD expiry date."
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "error": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "draftAhead": {
+              "type": "boolean"
+            },
+            "requestedDigest": {
+              "type": "string"
+            },
+            "requester": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "acta_request_notarial_seal",
+        "description": "Submit a four-eyes Chamber 00 / Own Chamber notarial seal request after explicit human steward confirmation.",
+        "route": "mcp/request-seal",
+        "permission": "content:edit_any",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "collection",
+            "entryId",
+            "approverName",
+            "approverEmail",
+            "art14AffidavitAccepted"
+          ],
+          "properties": {
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "entryId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "approverName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "approverEmail": {
+              "type": "string",
+              "minLength": 3
+            },
+            "art14AffidavitAccepted": {
+              "type": "boolean"
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "error": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            },
+            "requestId": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "acta_seals_field_changes",
+        "description": "Compute field-level diff between the approved revision and the current draft of a governed entry.",
+        "route": "mcp/changes",
+        "permission": "content:read",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "collection",
+            "entryId"
+          ],
+          "properties": {
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "entryId": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "error": {
+              "type": "string"
+            },
+            "collection": {
+              "type": "string"
+            },
+            "entryId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "rows": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      {
+        "name": "acta_seals_send_back",
+        "description": "Send a submitted entry back to draft revisions (CHANGES_REQUESTED) with a mandatory editorial reason.",
+        "route": "mcp/send-back",
+        "permission": "content:edit_any",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "collection",
+            "entryId",
+            "reason"
+          ],
+          "properties": {
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "entryId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 500
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "error": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "sentBackBy": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "acta_seals_approval_queue",
+        "description": "List pending approval, changes-requested, and draft-ahead entries awaiting human review.",
+        "route": "mcp/queue",
+        "permission": "content:read",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "collection": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer"
+            },
+            "items": {
+              "type": "array"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "admin": {
+    "settingsSchema": {
+      "gateMode": {
+        "label": "Publishing Gate Mode",
+        "type": "select",
+        "options": [
+          {
+            "value": "enforce",
+            "label": "Enforce (block unapproved or drifted publish)"
+          },
+          {
+            "value": "observe",
+            "label": "Observe (warn on unapproved digest)"
+          }
+        ],
+        "default": "enforce"
+      },
+      "watchedCollections": {
+        "label": "Watched Collections (blank = auto via schema:read)",
+        "type": "string",
+        "default": ""
+      },
+      "reviewIntervalDays": {
+        "label": "Default Review Freshness Interval (days)",
+        "type": "number",
+        "default": 90,
+        "min": 1,
+        "max": 3650
+      },
+      "autoExpireToDraft": {
+        "label": "Auto-unpublish expired entries via cron",
+        "type": "boolean",
+        "default": false
+      },
+      "roomLicenseKey": {
+        "label": "Room, Chamber, or Enterprise License Key (emsk_*)",
+        "type": "secret"
+      },
+      "submitGovernancePings": {
+        "label": "Submit governed URLs & digests to Clearinghouse",
+        "type": "boolean",
+        "default": false
+      },
+      "domainVerificationKey": {
+        "label": "Domain Attestation Key (16-64 hex)",
+        "type": "string",
+        "default": ""
+      },
+      "clearinghouseEndpoint": {
+        "label": "Governance Push Endpoint",
+        "type": "select",
+        "options": [
+          {
+            "value": "https://vantages.app/_emdash/api/plugins/r_wrlaqngqttpwu6wv/ping-intake",
+            "label": "vantages.app Clearinghouse (RFC 8785 + Sigil + AI Search)"
+          },
+          {
+            "value": "local",
+            "label": "Local Zero-Egress Ledger Only"
+          }
+        ],
+        "default": "https://vantages.app/_emdash/api/plugins/r_wrlaqngqttpwu6wv/ping-intake"
+      },
+      "siteUrl": {
+        "label": "Site URL",
+        "type": "string",
+        "default": "https://vantages.app"
+      },
+      "governanceUrlRules": {
+        "label": "URL rules (advanced)",
+        "type": "string",
+        "default": ""
+      },
+      "checklistMode": {
+        "label": "Pre-Publish Checklist Mode (F7)",
+        "type": "select",
+        "options": [
+          {
+            "value": "observe",
+            "label": "Observe (warn without blocking)"
+          },
+          {
+            "value": "enforce",
+            "label": "Enforce (block failed checklist items on publish)"
+          }
+        ],
+        "default": "observe"
+      },
+      "holdAiMcpPublishes": {
+        "label": "Hold AI / MCP automated publishes for Role >= 40 human approval",
+        "type": "boolean",
+        "default": true
+      },
+      "retentionDays": {
+        "label": "Audit History Retention Window (days)",
+        "type": "number",
+        "default": 365,
+        "min": 7,
+        "max": 3650
+      }
+    },
+    "pages": [
+      {
+        "path": "/seals",
+        "label": "Acta Seals",
+        "icon": "shield",
+        "group": "Governance"
+      }
+    ],
+    "widgets": [
+      {
+        "id": "esl-summary",
+        "title": "Enforced Seals Live (ESL)",
+        "size": "half"
+      }
+    ],
+    "editorPanels": [
+      {
+        "id": "seal",
+        "title": "Acta Seals & Approval",
+        "route": "editor/seal"
+      }
+    ]
+  },
+  "sections": {
+    "description": "Acta Seals consolidates Hash-Locked Publishing, four-eyes human approval gates, scheduled review freshness tracking, content expiry enforcement, and post-quantum (Ed25519 + ML-DSA-65) evidence sealing on top of standard EmDash collections.",
+    "installation": "Install @vantages/acta-seals from the EmDash Registry and activate it in /_emdash/admin/plugins. Starter works 100% locally with zero API keys and zero outbound requests. Optionally configure roomLicenseKey in plugin settings for Room (EUR 850), Chamber (EUR 2,485), or Enterprise (EUR 4,985/yr) Notarial Seals.",
+    "faq": "Q: What changes when an AI or editor edits a published post? A: Draft edits mark the revision DRAFT_AHEAD privately without breaking the live status until re-approved or republished with drift.",
+    "security": "Starter mode performs zero outbound network requests. Paid Notarial Seals transmit only manifest digests, entry IDs, titles, and reviewer contact metadata to https://vantages.app; content packs are sent only for Chamber 00 reviews after explicit preview and confirmation."
+  }
+}

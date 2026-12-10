@@ -1,0 +1,167 @@
+{
+  "id": "r_7l2mfthp4fus7pnx",
+  "version": "1.9.0",
+  "declaredAccess": {
+    "content": {
+      "read": {},
+      "write": {}
+    }
+  },
+  "capabilities": [
+    "content:read",
+    "content:write"
+  ],
+  "allowedHosts": [],
+  "storage": {
+    "remix_dockets": {
+      "indexes": [
+        "appId"
+      ]
+    },
+    "remix_drafts": {
+      "indexes": [
+        "draftId",
+        "tenantId"
+      ]
+    },
+    "remix_templates": {
+      "indexes": [
+        "tenantId",
+        "templateKey",
+        "version",
+        "stage"
+      ]
+    }
+  },
+  "hooks": [],
+  "routes": [
+    {
+      "name": "admin",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read_drafts"
+    },
+    {
+      "name": "health",
+      "methods": [
+        "GET"
+      ],
+      "public": true
+    },
+    {
+      "name": "board",
+      "methods": [
+        "GET"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "draft",
+      "methods": [
+        "POST"
+      ],
+      "request": {
+        "body": "json",
+        "headers": [
+          "idempotency-key"
+        ]
+      },
+      "permission": "content:edit_own_drafts"
+    },
+    {
+      "name": "templates",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "mcp_templates",
+      "methods": [
+        "POST"
+      ],
+      "permission": "content:edit_own_drafts"
+    }
+  ],
+  "admin": {
+    "pages": [
+      {
+        "path": "/remix",
+        "label": "Acta Remix",
+        "icon": "layers",
+        "group": "Governance"
+      }
+    ],
+    "widgets": []
+  },
+  "mcp": {
+    "tools": [
+      {
+        "name": "acta_remix_templates",
+        "description": "List, inspect, or create versioned RFC 8785 hash-locked draft remix_templates (strictly clamped to DRAFT_UNSEALED for Role 20 contributors, 0 Cr debited).",
+        "route": "mcp_templates",
+        "permission": "content:edit_own_drafts",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "list",
+                "get",
+                "create_draft_template"
+              ]
+            },
+            "templateKey": {
+              "type": "string"
+            },
+            "stage": {
+              "type": "string",
+              "enum": [
+                "E1_INTAKE",
+                "E2_GBOM",
+                "E3_GAP_ANALYSIS",
+                "E4_ART14_OVERSIGHT",
+                "E5_PQC_SEALING",
+                "E6_ENFORCEMENT"
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "bodyTemplate": {
+              "type": "string"
+            },
+            "expectedParentHash": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "number"
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "creditsDebited": {
+              "type": "number"
+            },
+            "template": {
+              "type": "object"
+            },
+            "templates": {
+              "type": "array"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

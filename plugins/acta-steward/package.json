@@ -1,0 +1,38 @@
+{
+  "name": "@vantages/acta-steward",
+  "version": "1.9.0",
+  "type": "module",
+  "description": "EU AI Act Art. 4 / Art. 14 / Role 20 governance attestation records, RFC 8785 digests, and EmDash Docs MCP helper.",
+  "main": "./backend.js",
+  "exports": {
+    ".": "./backend.js",
+    "./sandbox": "./src/plugin.ts"
+  },
+  "files": [
+    "backend.js",
+    "backend.d.ts",
+    "src",
+    "manifest.json",
+    "emdash-plugin.jsonc",
+    "PROVENANCE.json",
+    "icon.png",
+    "images",
+    "docs",
+    "screenshots",
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "author": "Ioan Ciprian Popa | Managing Partner / Vantages Applied AI",
+  "keywords": [
+    "emdash",
+    "cms",
+    "plugin",
+    "governance",
+    "acta-steward"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vantages-ai/acta-emdash-plugins.git",
+    "directory": "plugins/acta-steward"
+  }
+}

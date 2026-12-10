@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "vos_first_party_registry_provenance.v1",
+  "slug": "acta-remix",
+  "packageName": "@vantages/acta-remix",
+  "pluginId": "r_7l2mfthp4fus7pnx",
+  "version": "1.9.0",
+  "publisherDid": "did:web:vantages.app",
+  "originClassification": "VANTAGES_FIRST_PARTY_REGISTRY",
+  "maxAstNodesCap": 1000,
+  "measuredStress100AstNodes": 129,
+  "measuredStress100Depth": 7,
+  "manifestSha256": "ee16e559ea992797f82bfb3f8129f1dd5da82259f2ed2da1b26cc06cff3791d8",
+  "backendSha256": "8139c70331ee84f8f79923a2f75c93200673222ef48136a210d8476cce19fcae",
+  "bundleSha256": "e6ed06defbe31a115acc38e54c1072c33d6059e7a9377984303ab7c97b30e15a"
+}

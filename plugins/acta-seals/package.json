@@ -1,0 +1,40 @@
+{
+  "name": "@vantages/acta-seals",
+  "version": "1.10.3",
+  "type": "module",
+  "description": "Hash-Locked Publishing, human-reviewed approval gates, review freshness, content expiry, and tamper-evident cryptographic seals for EmDash.",
+  "main": "./backend.js",
+  "exports": {
+    ".": "./backend.js",
+    "./sandbox": "./src/plugin.ts"
+  },
+  "files": [
+    "backend.js",
+    "backend.d.ts",
+    "src",
+    "dist",
+    "manifest.json",
+    "emdash-plugin.jsonc",
+    "PROVENANCE.json",
+    "icon.png",
+    "images",
+    "docs",
+    "screenshots",
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "author": "Ioan Ciprian Popa | Managing Partner / Vantages Applied AI",
+  "keywords": [
+    "emdash",
+    "cms",
+    "plugin",
+    "governance",
+    "acta-seals",
+    "acta-gate"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vantages-ai/acta-emdash-plugins.git",
+    "directory": "plugins/acta-seals"
+  }
+}

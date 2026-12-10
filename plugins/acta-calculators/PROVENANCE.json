@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "vos_first_party_registry_provenance.v1",
+  "slug": "acta-calculators",
+  "packageName": "@vantages/acta-calculators",
+  "pluginId": "r_ent2fncidz5hik4m",
+  "version": "1.9.0",
+  "publisherDid": "did:web:vantages.app",
+  "originClassification": "VANTAGES_FIRST_PARTY_REGISTRY",
+  "maxAstNodesCap": 1000,
+  "measuredStress100AstNodes": 85,
+  "measuredStress100Depth": 7,
+  "manifestSha256": "ffbff1916c5bf4e5dd2c97e12ca1648caac5880f84914adf30f6583eefbc4c19",
+  "backendSha256": "b6c7eadde275f347da07b4b490f284a133195547832f52cb051bf87719be24b5",
+  "bundleSha256": "1367228b5e977523cfeef58a2418ce36258c1543a3ca26a68412601ac045d435"
+}

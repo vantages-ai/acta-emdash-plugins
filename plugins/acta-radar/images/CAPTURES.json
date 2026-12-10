@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "acta_plugin_captures.v1",
+  "slug": "acta-radar",
+  "packageName": "@vantages/acta-radar",
+  "version": "1.9.2",
+  "banner": {
+    "pngFile": "images/banner.png",
+    "pngSha256": "0de864775a99f9ba54d9fc4018bc729a2414de76ef58f2b3a1938f1471db6d13",
+    "pngBytes": 8880,
+    "width": 1200,
+    "height": 630,
+    "svgFile": "images/banner.svg",
+    "svgSha256": "c64880910dc15be9f99e84123294dbf3a4fc77a7e4f20ca50b97df05751d1965"
+  },
+  "screenshots": [],
+  "captureStatus": "PENDING_STEWARD_PASSKEY_CAPTURE"
+}

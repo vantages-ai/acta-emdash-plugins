@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "acta_plugin_captures.v1",
+  "slug": "acta-calculators",
+  "packageName": "@vantages/acta-calculators",
+  "version": "1.9.0",
+  "banner": {
+    "pngFile": "images/banner.png",
+    "pngSha256": "9d21f36e7d256da96529412850c2b76e7212b0e387a96a87e571904a22e568fd",
+    "pngBytes": 8866,
+    "width": 1200,
+    "height": 630,
+    "svgFile": "images/banner.svg",
+    "svgSha256": "001c0d7ac3f19ab45ed4aaa3d0c64087a06cbaa1b8fb6a67d7c82b4c89bfceb7"
+  },
+  "screenshots": [],
+  "captureStatus": "PENDING_STEWARD_PASSKEY_CAPTURE"
+}

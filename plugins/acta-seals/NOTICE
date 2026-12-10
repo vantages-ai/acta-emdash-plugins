@@ -1,0 +1,10 @@
+Vantages Applied AI -- @vantages/acta-seals (v1.8.0)
+Upstream Attribution & Provenance NOTICE (STAGE-SEN-591 R3)
+
+This first-party EmDash plugin absorbs and consolidates the corpus snapshot and
+drift comparison workflow under `/seals?tab=snapshots`. Original upstream work acknowledged:
+
+1. content-snapshot-diff (r_u3q7balfx5rhfe3d, v0.1.0)
+   Upstream Publisher DID: did:plc:3g3mjpfnhqr4icd3ukfgyz4s
+   Absorbed concept: Pure 7-bit ASCII corpus snapshot comparison, RFC 8785 digest tracking,
+   and SEALED -> VOIDED_ON_DRIFT regression inspection.

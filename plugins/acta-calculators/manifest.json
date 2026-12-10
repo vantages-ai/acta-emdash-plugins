@@ -1,0 +1,156 @@
+{
+  "id": "r_ent2fncidz5hik4m",
+  "version": "1.9.0",
+  "declaredAccess": {
+    "content": {
+      "read": {}
+    }
+  },
+  "capabilities": [
+    "content:read"
+  ],
+  "allowedHosts": [],
+  "storage": {
+    "calculator_quotes": {
+      "indexes": [
+        "tenantId",
+        "quoteId",
+        "riskTier",
+        "createdAt"
+      ]
+    }
+  },
+  "hooks": [],
+  "routes": [
+    {
+      "name": "admin",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read_drafts"
+    },
+    {
+      "name": "health",
+      "methods": [
+        "GET"
+      ],
+      "public": true
+    },
+    {
+      "name": "evaluate",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "quote",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "quotes",
+      "methods": [
+        "GET"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "mcp_simulate",
+      "methods": [
+        "POST"
+      ],
+      "permission": "content:read"
+    }
+  ],
+  "admin": {
+    "pages": [
+      {
+        "path": "/calculators",
+        "label": "Acta Calculators",
+        "icon": "calculator",
+        "group": "Governance"
+      }
+    ],
+    "widgets": []
+  },
+  "mcp": {
+    "tools": [
+      {
+        "name": "acta_calculators_simulate",
+        "description": "Simulate a deterministic EU AI Act 4-tier risk classification, Art. 99 penalty ceiling, and EUR-to-Acta Credits quote (1 EUR = 10 Cr) with RFC 8785 digest (0 Cr debited).",
+        "route": "mcp_simulate",
+        "permission": "content:read",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "simulate",
+                "list",
+                "get"
+              ]
+            },
+            "quoteId": {
+              "type": "string"
+            },
+            "systemName": {
+              "type": "string"
+            },
+            "riskProfile": {
+              "type": "string"
+            },
+            "prohibited": {
+              "type": "boolean"
+            },
+            "annexIII": {
+              "type": "boolean"
+            },
+            "limitedRisk": {
+              "type": "boolean"
+            },
+            "globalTurnoverEur": {
+              "type": "number"
+            },
+            "eurAmount": {
+              "type": "number"
+            },
+            "persist": {
+              "type": "boolean"
+            },
+            "limit": {
+              "type": "number"
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "quoteOnly": {
+              "type": "boolean"
+            },
+            "creditsDebited": {
+              "type": "number"
+            },
+            "quote": {
+              "type": "object"
+            },
+            "quotes": {
+              "type": "array"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <title>@vantages/acta-calculators v1.9.0 Banner</title>
+  <rect width="1200" height="630" fill="#111114"/>
+  <rect x="72" y="48" width="248" height="6" rx="3" fill="#6366f1"/>
+  <rect x="72" y="96" width="1056" height="424" rx="12" fill="#17181d" stroke="#30343e" stroke-width="1.5"/>
+  <text x="112" y="160" fill="#6366f1" font-family="ui-monospace, SFMono-Regular, monospace" font-size="20" font-weight="600">VOS ACTA GOVERNANCE CMS // PILLAR 0 -- ZERO-DEBIT REGULATORY TIERING, ART. 99 CEILING & QUOTE SIMULATOR</text>
+  <text x="112" y="226" fill="#f4f4f5" font-family="system-ui, -apple-system, sans-serif" font-size="48" font-weight="700">@vantages/acta-calculators (v1.9.0)</text>
+  <text x="112" y="282" fill="#a1a1aa" font-family="system-ui, -apple-system, sans-serif" font-size="23">Deterministic RFC 8785 EU AI Act 4-Tier Risk Classifier, Art. 99 Penalty Ceiling Estimator & Quote-Only Simulator (0 Cr)</text>
+  <text x="112" y="346" fill="#d4d4d8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18">Registry ID: r_ent2fncidz5hik4m   |   Bundle SHA-256: 1367228b5e977523...   |   1 EUR = 10 VOS Cr</text>
+  <text x="112" y="384" fill="#a1a1aa" font-family="ui-monospace, SFMono-Regular, monospace" font-size="17">Store: https://vantages.app/plugins/acta-calculators   |   Passport: https://vantages.app/showcase/acta-calculators-sigil</text>
+  <rect x="112" y="430" width="180" height="40" rx="6" fill="#6366f1"/>
+  <text x="202" y="456" text-anchor="middle" fill="#09090b" font-family="ui-monospace, SFMono-Regular, monospace" font-size="15" font-weight="600">acta-calculators</text>
+  <rect x="310" y="430" width="180" height="40" rx="6" fill="#24272e"/>
+  <text x="400" y="456" text-anchor="middle" fill="#d4d4d8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="15" font-weight="600">acta-radar</text>
+  <rect x="508" y="430" width="180" height="40" rx="6" fill="#24272e"/>
+  <text x="598" y="456" text-anchor="middle" fill="#d4d4d8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="15" font-weight="600">acta-remix</text>
+  <rect x="706" y="430" width="180" height="40" rx="6" fill="#24272e"/>
+  <text x="796" y="456" text-anchor="middle" fill="#d4d4d8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="15" font-weight="600">acta-steward</text>
+  <rect x="904" y="430" width="180" height="40" rx="6" fill="#24272e"/>
+  <text x="994" y="456" text-anchor="middle" fill="#d4d4d8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="15" font-weight="600">acta-seals</text>
+  <text x="72" y="592" fill="#71717a" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16">Apache-2.0 | Publisher: did:web:vantages.app | Source: https://github.com/vantages-ai/acta-emdash-plugins</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "acta_plugin_captures.v1",
+  "slug": "acta-remix",
+  "packageName": "@vantages/acta-remix",
+  "version": "1.9.0",
+  "banner": {
+    "pngFile": "images/banner.png",
+    "pngSha256": "fdf7fd2f7a805ff56cb7291850d3d32b85b25d880aeeb80152244ec55e983f7d",
+    "pngBytes": 8881,
+    "width": 1200,
+    "height": 630,
+    "svgFile": "images/banner.svg",
+    "svgSha256": "679fd926091ebd3d9423add2661430b2a2a7fc0597c21a2156bce1cb87c9ee61"
+  },
+  "screenshots": [],
+  "captureStatus": "PENDING_STEWARD_PASSKEY_CAPTURE"
+}

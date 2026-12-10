@@ -1,0 +1,217 @@
+{
+  "$schema": "https://emdashcms.com/schemas/plugin/v1.json",
+  "slug": "acta-seals",
+  "name": "Acta Seals",
+  "version": "1.10.3",
+  "publisher": "did:web:vantages.app",
+  "repo": "https://github.com/vantages-ai/acta-emdash-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "emdash",
+    "ai-governance",
+    "eu-ai-act",
+    "acta-seals",
+    "audit-trail"
+  ],
+  "author": {
+    "name": "Vantages Applied AI",
+    "url": "https://vantages.app"
+  },
+  "security": {
+    "email": "security@vantages.app",
+    "url": "https://vantages.app/security"
+  },
+  "description": "Hash-Locked Publishing, human-reviewed approval gates, review freshness, content expiry, and tamper-evident cryptographic seals for EmDash.",
+  "capabilities": [
+    "content:read",
+    "content:revisions:read",
+    "content:publish",
+    "schema:read",
+    "hooks.content-policy:register",
+    "network:request"
+  ],
+  "allowedHosts": [
+    "vantages.app"
+  ],
+  "storage": {
+    "seals": {
+      "indexes": [
+        "state",
+        "collection",
+        "due",
+        "active",
+        "expiresAt",
+        [
+          "active",
+          "expiresAt"
+        ]
+      ]
+    },
+    "seals_settings": {
+      "indexes": [
+        "tenantId"
+      ]
+    },
+    "seal_submissions": {
+      "indexes": [
+        "status",
+        "collection",
+        "submittedAt"
+      ]
+    }
+  },
+  "admin": {
+    "pages": [
+      {
+        "path": "/seals",
+        "label": "Acta Seals",
+        "icon": "shield",
+        "group": "Governance"
+      }
+    ],
+    "widgets": [
+      {
+        "id": "esl-summary",
+        "title": "Enforced Seals Live (ESL)",
+        "size": "half"
+      }
+    ],
+    "editorPanels": [
+      {
+        "id": "seal",
+        "title": "Acta Seals & Approval",
+        "route": "editor/seal"
+      }
+    ],
+    "settingsSchema": {
+      "gateMode": {
+        "type": "select",
+        "label": "Publishing Gate Mode",
+        "default": "enforce",
+        "options": [
+          {
+            "label": "Enforce (block unapproved or drifted publish)",
+            "value": "enforce"
+          },
+          {
+            "label": "Observe (warn on unapproved digest)",
+            "value": "observe"
+          }
+        ]
+      },
+      "watchedCollections": {
+        "type": "string",
+        "label": "Watched Collections (blank = auto via schema:read)",
+        "default": ""
+      },
+      "reviewIntervalDays": {
+        "type": "number",
+        "label": "Default Review Freshness Interval (days)",
+        "default": 90,
+        "min": 1,
+        "max": 3650
+      },
+      "autoExpireToDraft": {
+        "type": "boolean",
+        "label": "Auto-unpublish expired entries via cron",
+        "default": false
+      },
+      "roomLicenseKey": {
+        "type": "secret",
+        "label": "Room, Chamber, or Enterprise License Key (emsk_*)"
+      },
+      "submitGovernancePings": {
+        "type": "boolean",
+        "label": "Submit governed URLs & digests to Clearinghouse",
+        "default": false
+      },
+      "domainVerificationKey": {
+        "type": "string",
+        "label": "Domain Attestation Key (16-64 hex)",
+        "default": ""
+      },
+      "clearinghouseEndpoint": {
+        "type": "select",
+        "label": "Governance Push Endpoint",
+        "default": "https://vantages.app/_emdash/api/plugins/r_wrlaqngqttpwu6wv/ping-intake",
+        "options": [
+          {
+            "label": "vantages.app Clearinghouse (RFC 8785 + Sigil + AI Search)",
+            "value": "https://vantages.app/_emdash/api/plugins/r_wrlaqngqttpwu6wv/ping-intake"
+          },
+          {
+            "label": "Local Zero-Egress Ledger Only",
+            "value": "local"
+          }
+        ]
+      },
+      "siteUrl": {
+        "type": "string",
+        "label": "Site URL",
+        "default": "https://vantages.app"
+      },
+      "governanceUrlRules": {
+        "type": "string",
+        "label": "URL rules (advanced)",
+        "default": ""
+      },
+      "checklistMode": {
+        "type": "select",
+        "label": "Pre-Publish Checklist Mode (F7)",
+        "default": "observe",
+        "options": [
+          {
+            "label": "Observe (warn without blocking)",
+            "value": "observe"
+          },
+          {
+            "label": "Enforce (block failed checklist items on publish)",
+            "value": "enforce"
+          }
+        ]
+      },
+      "holdAiMcpPublishes": {
+        "type": "boolean",
+        "label": "Hold AI / MCP automated publishes for Role >= 40 human approval",
+        "default": true
+      },
+      "retentionDays": {
+        "type": "number",
+        "label": "Audit History Retention Window (days)",
+        "default": 365,
+        "min": 7,
+        "max": 3650
+      }
+    }
+  },
+  "sections": {
+    "description": {
+      "file": "./docs/registry/description.md"
+    },
+    "installation": {
+      "file": "./docs/registry/installation.md"
+    },
+    "faq": {
+      "file": "./docs/registry/faq.md"
+    },
+    "changelog": {
+      "file": "./docs/registry/changelog.md"
+    },
+    "security": {
+      "file": "./docs/registry/security.md"
+    }
+  },
+  "release": {
+    "requires": {
+      "env:emdash": ">=1.4.0"
+    },
+    "artifacts": {
+      "icon": {
+        "file": "./icon.png"
+      },
+      "banner": {
+        "file": "./images/banner.png"
+      }
+    }
+  }
+}

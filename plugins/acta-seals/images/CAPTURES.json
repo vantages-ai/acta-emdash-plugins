@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "acta_plugin_captures.v1",
+  "slug": "acta-seals",
+  "packageName": "@vantages/acta-seals",
+  "version": "1.10.3",
+  "banner": {
+    "pngFile": "images/banner.png",
+    "pngSha256": "a1bc1c5ac9ac2978f1afa29b717b40b4a19294eca820122e7405964dea81ca13",
+    "pngBytes": 8877,
+    "width": 1200,
+    "height": 630,
+    "svgFile": "images/banner.svg",
+    "svgSha256": "98eed25c180bda71ac152a94f799d5a2ab770b1e85ac2f4a54df114288bfb6db"
+  },
+  "screenshots": [],
+  "captureStatus": "PENDING_STEWARD_PASSKEY_CAPTURE"
+}

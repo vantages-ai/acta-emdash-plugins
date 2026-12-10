@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "acta_plugin_captures.v1",
+  "slug": "acta-steward",
+  "packageName": "@vantages/acta-steward",
+  "version": "1.9.0",
+  "banner": {
+    "pngFile": "images/banner.png",
+    "pngSha256": "00d70d313cebafdd56194c76997c6e369b13d2c024ad46393e4a179d34dd7a47",
+    "pngBytes": 8890,
+    "width": 1200,
+    "height": 630,
+    "svgFile": "images/banner.svg",
+    "svgSha256": "6e4f3f1b926af0c0012bc5329366a8d3f42ea2601f869edcc1ada1d71b48f039"
+  },
+  "screenshots": [],
+  "captureStatus": "PENDING_STEWARD_PASSKEY_CAPTURE"
+}

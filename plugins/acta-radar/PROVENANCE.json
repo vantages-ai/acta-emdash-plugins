@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "vos_first_party_registry_provenance.v1",
+  "slug": "acta-radar",
+  "packageName": "@vantages/acta-radar",
+  "pluginId": "r_sp75zncsdaea6rh5",
+  "version": "1.9.2",
+  "publisherDid": "did:web:vantages.app",
+  "originClassification": "VANTAGES_FIRST_PARTY_REGISTRY",
+  "maxAstNodesCap": 1000,
+  "measuredStress100AstNodes": 98,
+  "measuredStress100Depth": 7,
+  "manifestSha256": "8dcc14c683a3eb5eb00571f190bf4dae4d4cae5afd244029d3d283d746704a2a",
+  "backendSha256": "9bc58e281f8558c0ef11b30e10fb33f6ebf9273519f049decd01eaf92cda854b",
+  "bundleSha256": "b265044c30f123560d868bbe3a5f12cddf481b5e42c560e5c183cfcd26f8d431"
+}
