@@ -12,6 +12,15 @@
     "svgFile": "images/banner.svg",
     "svgSha256": "6e4f3f1b926af0c0012bc5329366a8d3f42ea2601f869edcc1ada1d71b48f039"
   },
-  "screenshots": [],
-  "captureStatus": "PENDING_STEWARD_PASSKEY_CAPTURE"
+  "screenshots": [
+    {
+      "file": "screenshots/01-overview.png",
+      "sha256": "dad6e38026240c5121cb32c36d03480d2962b7ea91be13421ef739e0275f3ebb",
+      "bytes": 11929,
+      "width": 1280,
+      "height": 720,
+      "captureStatus": "BUNDLED_OVERVIEW_ASSET"
+    }
+  ],
+  "captureStatus": "BUNDLED_OVERVIEW_AND_BANNER_READY"
 }

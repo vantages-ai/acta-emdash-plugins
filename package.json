@@ -5,12 +5,16 @@
   "type": "module",
   "license": "Apache-2.0",
   "description": "Official first-party Acta Governance CMS plugins for EmDash with reproducible build provenance.",
+  "workspaces": [
+    "plugins/*"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/vantages-ai/acta-emdash-plugins.git"
   },
   "scripts": {
-    "verify": "node scripts/verify-parity.mjs"
+    "verify": "node scripts/verify-parity.mjs",
+    "validate:all": "npm run validate --workspaces"
   },
   "devDependencies": {
     "@emdash-cms/plugin-cli": "0.13.8",

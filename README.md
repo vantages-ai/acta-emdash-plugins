@@ -35,6 +35,7 @@ git clone https://github.com/vantages-ai/acta-emdash-plugins.git
 cd acta-emdash-plugins
 npm ci
 node scripts/verify-parity.mjs
+npm run validate --workspaces
 ```
 
 See [`VERIFY.md`](./VERIFY.md) for full details on SHA-256 provenance verification and `source-parity.json`.

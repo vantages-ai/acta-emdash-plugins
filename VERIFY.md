@@ -7,6 +7,7 @@ This verification workflow confirms that every plugin under `plugins/acta-*` val
 ```bash
 npm ci
 node scripts/verify-parity.mjs
+npm run validate --workspaces
 ```
 
 The script outputs a JSON report and updates `source-parity.json` with per-plugin results:
