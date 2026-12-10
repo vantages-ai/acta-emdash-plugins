@@ -21,3 +21,5 @@ jobs:
         run: npm ci
       - name: Verify 5-plugin manifest, source isolation, and build parity
         run: node scripts/verify-parity.mjs
+      - name: Validate workspace plugin manifests via EmDash CLI
+        run: npm run validate:all
