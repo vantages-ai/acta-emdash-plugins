@@ -8,7 +8,12 @@
  * Pure Web Crypto (`crypto.subtle`), zero `node:*` imports, pure 7-bit ASCII.
  */
 
-import { sha256HexWebCrypto } from './seals-helpers.js';
+import {
+  computeActaContentDigestV1,
+  isClientLeadActor,
+  resolveActorRoleLevel,
+  sha256HexWebCrypto,
+} from './seals-helpers.js';
 
 export const SEAL_UPSTREAM_TIMEOUT_MS = 8000;
 
@@ -208,4 +213,87 @@ export async function requestNotarialSealBounded(
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+export async function executeClientAttestDigest(params: {
+  input: any;
+  user: any;
+  entryRef: { collection: string; id: string };
+  key: string;
+  actorId: string;
+  nowIso: string;
+  store: any;
+  versioned: any;
+  record: any;
+  liveEntry: any;
+  draftEntry: any;
+  draftDigest: string | null;
+  liveDigest: string | null;
+}): Promise<{ record: any; toast: { type: 'success' | 'error'; message: string } }> {
+  const {
+    input,
+    user,
+    entryRef,
+    key,
+    actorId,
+    nowIso,
+    store,
+    versioned,
+    record,
+    liveEntry,
+    draftEntry,
+    draftDigest,
+    liveDigest,
+  } = params;
+  const actorRoleLevel = resolveActorRoleLevel(user);
+  const unsavedDrift = await detectUnsavedEditorDraftDrift(
+    input?.draft,
+    draftEntry,
+    computeActaContentDigestV1,
+    draftDigest,
+  );
+  if (!isClientLeadActor(user) && actorRoleLevel < 30) {
+    return {
+      record,
+      toast: { type: 'error', message: 'Client Ops Lead authorization (Role 30) is required for Client Attestation.' },
+    };
+  }
+  if (actorRoleLevel >= 40) {
+    return {
+      record,
+      toast: {
+        type: 'error',
+        message: 'Client Attestation is strictly for external Role 30 Client Ops Lead (Editors use Approve Current Digest).',
+      },
+    };
+  }
+  if (unsavedDrift.drifted) {
+    return {
+      record,
+      toast: { type: 'error', message: unsavedDrift.message || 'Save entry before submitting Client Attestation.' },
+    };
+  }
+  const targetDigest = draftDigest || record?.requestedDigest || liveDigest;
+  const preserveApproved =
+    Boolean(record?.approvedDigest && targetDigest && record.approvedDigest === targetDigest) &&
+    (record?.state === 'SEALED_ACTIVE' || record?.state === 'APPROVED_GUARDED');
+  const nextRec = {
+    ...(record || {}),
+    collection: String(entryRef.collection).toLowerCase(),
+    entryId: String(entryRef.id),
+    title: String(liveEntry?.title || draftEntry?.title || entryRef.id),
+    requester: record?.requester || actorId,
+    requestedDigest: record?.requestedDigest || targetDigest,
+    clientAttestedBy: actorId,
+    clientAttestedAt: nowIso,
+    clientAttestedDigest: targetDigest,
+    approvalRequested: true,
+    state: preserveApproved ? String(record.state) : 'CLIENT_ATTESTED',
+    updatedAt: nowIso,
+  };
+  const cas = await store.compareAndSet(key, versioned?.revision ?? null, nextRec);
+  if (!cas.applied) {
+    return { record, toast: { type: 'error', message: 'Concurrent modification prevented Client Attestation.' } };
+  }
+  return { record: nextRec, toast: { type: 'success', message: 'Client Attestation recorded (CLIENT_ATTESTED, Role 30).' } };
 }

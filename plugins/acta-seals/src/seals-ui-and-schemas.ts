@@ -155,12 +155,33 @@ export function buildEditorPanelBlocks(params: {
   canApproveFourEyes: boolean;
   canReviewOrSeal?: boolean;
   isSteward?: boolean;
+  actorRoleLevel?: number;
+  isClientLead?: boolean;
   nowIso: string;
 }) {
-  const { entryRef, record, liveEntry, liveDigest, draftDigest, settings, canApproveFourEyes, canReviewOrSeal = true, isSteward = false, nowIso } = params;
+  const {
+    entryRef,
+    record,
+    liveEntry,
+    liveDigest,
+    draftDigest,
+    settings,
+    canApproveFourEyes,
+    canReviewOrSeal = true,
+    isSteward = false,
+    actorRoleLevel = isSteward ? 50 : canReviewOrSeal ? 40 : 20,
+    isClientLead = actorRoleLevel === 30,
+    nowIso,
+  } = params;
   const keyLabel = `${entryRef.collection}:${entryRef.id}`;
   const effState = summarizeRecordState(record, nowIso);
   const digestMatch = Boolean(record?.approvedDigest && draftDigest && record.approvedDigest === draftDigest);
+
+  const clientAttestLabel = record?.clientAttestedBy
+    ? `Attested by ${String(record.clientAttestedBy)} (${record.clientAttestedDigest === draftDigest ? 'exact match' : 'stale draft'})`
+    : settings.clientAttestationMode === 'enforce_for_tenant_claims'
+      ? 'Required on tenant claims (pending Role 30)'
+      : 'None recorded (advisory)';
 
   const blocks: any[] = [
     { type: 'header', text: 'Acta Seals & Approval' },
@@ -171,6 +192,9 @@ export function buildEditorPanelBlocks(params: {
         { label: 'Status', value: record?.draftAhead ? `${effState} (DRAFT_AHEAD)` : effState },
         { label: 'Approved Digest Match', value: digestMatch ? 'Yes (exact match)' : 'No (review required before publish)' },
         { label: 'Reviewer', value: String(record?.approvedBy || record?.requester || 'None recorded') },
+        ...(record?.clientAttestedBy || settings.clientAttestationMode !== 'off'
+          ? [{ label: 'Client Attestation (Role 30)', value: clientAttestLabel }]
+          : []),
       ],
     },
   ];
@@ -184,16 +208,32 @@ export function buildEditorPanelBlocks(params: {
     });
   }
 
-  blocks.push({
-    type: 'form',
-    block_id: 'acta_seal_review_form',
-    fields: [
-      { type: 'date_input', action_id: 'due', label: 'Next Review Date', initial_value: String(record?.due || addDaysIso(nowIso, settings.reviewIntervalDays)).slice(0, 10) },
-      { type: 'date_input', action_id: 'expiresAt', label: 'Optional Expiry Date', initial_value: String(record?.expiresAt || '').slice(0, 10) },
-      { type: 'text_input', action_id: 'note', label: 'Approval / Handover Note', initial_value: String(record?.note || '') },
-    ],
-    submit: { action_id: 'request_approval', label: 'Request Approval' },
-  });
+  if (!isSteward) {
+    blocks.push({
+      type: 'form',
+      block_id: 'acta_seal_review_form',
+      fields: [
+        { type: 'date_input', action_id: 'due', label: 'Next Review Date', initial_value: String(record?.due || addDaysIso(nowIso, settings.reviewIntervalDays)).slice(0, 10) },
+        { type: 'date_input', action_id: 'expiresAt', label: 'Optional Expiry Date', initial_value: String(record?.expiresAt || '').slice(0, 10) },
+        { type: 'text_input', action_id: 'note', label: 'Approval / Handover Note', initial_value: String(record?.note || '') },
+      ],
+      submit: { action_id: 'request_approval', label: 'Request Approval' },
+    });
+  }
+
+  if (isClientLead) {
+    blocks.push({
+      type: 'actions',
+      elements: [
+        {
+          type: 'button',
+          action_id: 'client_attest_digest',
+          label: 'Client Attest Current Digest (Role 30)',
+          style: 'primary',
+        },
+      ],
+    });
+  }
 
   const requestSealElement = settings.roomLicenseKey
     ? record?.approvedDigest && record?.state !== 'SEALED_ACTIVE'
@@ -202,48 +242,66 @@ export function buildEditorPanelBlocks(params: {
     : { type: 'link', label: 'Configure Room License for Notarial Seal', target: { kind: 'plugin-settings' }, appearance: 'inline' };
 
   if (isSteward) {
-    blocks.push({
-      type: 'form',
-      block_id: 'acta_seal_express_approve_form',
-      fields: [
-        {
-          type: 'checkbox',
-          action_id: 'art14_express_confirm',
-          label: 'EU AI Act Art. 14 Confirmation',
-          options: [
-            {
-              value: 'confirmed',
-              label: 'I confirm Art. 14 human oversight review for this exact content digest (Role 50 Steward Express Approve).',
-            },
-          ],
-        },
-        {
-          type: 'text_input',
-          action_id: 'express_note',
-          label: 'Art. 14 Express Audit Note (optional)',
-          initial_value: String(record?.note || ''),
-        },
-      ],
-      submit: { action_id: 'express_approve_digest', label: 'Express Approve (Role 50 Art. 14)' },
-    });
+    if (digestMatch) {
+      blocks.push({
+        type: 'context',
+        text: 'Role 50 Art. 14 oversight complete: current digest is approved and hash-locked.',
+      });
+      blocks.push({
+        type: 'actions',
+        elements: [requestSealElement],
+      });
+    } else {
+      blocks.push({
+        type: 'form',
+        block_id: 'acta_seal_express_approve_form',
+        fields: [
+          {
+            type: 'checkbox',
+            action_id: 'art14_express_confirm',
+            label: 'EU AI Act Art. 14 Confirmation',
+            options: [
+              {
+                value: 'confirmed',
+                label: 'I confirm Art. 14 human oversight review for this exact content digest (Role 50 Steward Express Approve).',
+              },
+            ],
+          },
+          {
+            type: 'text_input',
+            action_id: 'express_note',
+            label: 'Art. 14 Express Audit Note (optional)',
+            initial_value: String(record?.note || ''),
+          },
+        ],
+        submit: { action_id: 'express_approve_digest', label: 'Express Approve (Role 50 Art. 14)' },
+      });
+      blocks.push({
+        type: 'actions',
+        elements: [requestSealElement],
+      });
+    }
+  } else if (canReviewOrSeal) {
+    if (!canApproveFourEyes) {
+      blocks.push({
+        type: 'context',
+        text: 'Four-Eyes active (Role 40): another contributor or Client Ops Lead must request approval before you can approve this digest.',
+      });
+    } else {
+      blocks.push({
+        type: 'actions',
+        elements: [
+          {
+            type: 'button',
+            action_id: 'approve_digest',
+            label: 'Approve Current Digest',
+            style: 'primary',
+          },
+          requestSealElement,
+        ],
+      });
+    }
   }
-
-  blocks.push({
-    type: 'actions',
-    elements: [
-      {
-        type: 'button',
-        action_id: 'approve_digest',
-        label: canApproveFourEyes
-          ? 'Approve Current Digest'
-          : canReviewOrSeal === false
-            ? 'Editor / Steward Role >= 40 Required'
-            : 'Steward Override Approve',
-        style: 'primary',
-      },
-      requestSealElement,
-    ],
-  });
 
   blocks.push({
     type: 'accordion',

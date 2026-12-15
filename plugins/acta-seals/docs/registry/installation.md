@@ -1,5 +1,5 @@
-<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.3 id=r_wrlaqngqttpwu6wv -->
-Install `@vantages/acta-seals` (`v1.10.3`) inside EmDash CMS Admin:
+<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.4 id=r_wrlaqngqttpwu6wv -->
+Install `@vantages/acta-seals` (`v1.10.4`) inside EmDash CMS Admin:
 
 1. Open `/_emdash/admin -> Governance -> Acta Seals` (or `/_emdash/admin/plugins`).
 2. Verify publisher identity `did:web:vantages.app` and review declared capabilities (`content:read`, `content:revisions:read`, `content:publish`, `schema:read`, `hooks.content-policy:register`, `network:request`).

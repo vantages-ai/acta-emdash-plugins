@@ -152,7 +152,10 @@ export async function handleMcpRequestSealRoute(arg1: any, arg2: any) {
     return { ok: false, statusCode: 422, error: 'ART14_APPROVER_FIELDS_REQUIRED' };
   }
   const callerEmail = String(user?.email || '').trim().toLowerCase();
-  if (callerEmail && !isStewardActor(user) && approverEmail !== callerEmail) {
+  if (!user || !isReviewerOrStewardActor(user) || !callerEmail) {
+    return { ok: false, statusCode: 403, error: 'REVIEWER_OR_STEWARD_IDENTITY_REQUIRED' };
+  }
+  if (!isStewardActor(user) && approverEmail !== callerEmail) {
     return { ok: false, statusCode: 403, error: 'APPROVER_IDENTITY_MISMATCH' };
   }
   const settings = await readPluginSettings(ctx);
@@ -216,7 +219,7 @@ export async function handleHealthRoute(arg1: any, arg2: any) {
     ok: true,
     pluginId: PLUGIN_ID,
     slug: 'acta-seals',
-    version: '1.10.3',
+    version: '1.10.4',
     publisherDid: 'did:web:vantages.app',
     maxAstNodesCap: 1000,
   };

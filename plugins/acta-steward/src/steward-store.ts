@@ -14,11 +14,15 @@ import {
   computeSubjectHash,
   computeTemplateDocumentSha256,
   isHexSha256,
+  readStewardByokSecret,
+  readStewardSettings,
   sha256Hex,
   type StewardSettings,
   type StewardTemplateKind,
   type StewardTemplateRecord,
 } from './steward-crypto.js';
+
+export { readStewardByokSecret, readStewardSettings };
 
 export type EnvelopeStatus = 'PENDING' | 'ACTIVE' | 'EXPIRED' | 'REVOKED';
 
@@ -131,49 +135,7 @@ async function queryAllValues(col: any, where?: Record<string, unknown>): Promis
   return [];
 }
 
-function clampNum(raw: unknown, fallback: number, min: number, max: number): number {
-  const n = Number(raw);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.max(min, Math.min(max, Math.floor(n)));
-}
-
-export async function readStewardSettings(ctx: any): Promise<StewardSettings> {
-  let raw: Record<string, unknown> = {};
-  try {
-    if (typeof ctx?.settings?.getAll === 'function') {
-      raw = (await ctx.settings.getAll()) || {};
-    } else if (typeof ctx?.settings?.get === 'function') {
-      const [cv, cw, ed, ry] = await Promise.all([
-        ctx.settings.get('consentVersion'),
-        ctx.settings.get('consentWording'),
-        ctx.settings.get('expiryDays'),
-        ctx.settings.get('retentionSignedRecordsYears'),
-      ]);
-      raw = { consentVersion: cv, consentWording: cw, expiryDays: ed, retentionSignedRecordsYears: ry };
-    }
-  } catch {
-    raw = {};
-  }
-  const consentVersion =
-    typeof raw.consentVersion === 'string' && raw.consentVersion.trim()
-      ? raw.consentVersion.trim().slice(0, 40)
-      : DEFAULT_STEWARD_SETTINGS.consentVersion;
-  const consentWording =
-    typeof raw.consentWording === 'string' && raw.consentWording.trim()
-      ? raw.consentWording.trim().slice(0, 600)
-      : DEFAULT_STEWARD_SETTINGS.consentWording;
-  return {
-    consentVersion,
-    consentWording,
-    expiryDays: clampNum(raw.expiryDays, DEFAULT_STEWARD_SETTINGS.expiryDays, 30, 1825),
-    retentionSignedRecordsYears: clampNum(
-      raw.retentionSignedRecordsYears,
-      DEFAULT_STEWARD_SETTINGS.retentionSignedRecordsYears,
-      1,
-      15,
-    ),
-  };
-}
+// Settings readers live in steward-crypto.ts and are re-exported above to keep <= 550 LOC.
 
 export function resolveEffectiveStatus(rec: StewardEnvelopeRecord, nowIso: string): EnvelopeStatus {
   if (rec.status === 'REVOKED' || rec.status === 'PENDING') return rec.status;

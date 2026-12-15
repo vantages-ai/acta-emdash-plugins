@@ -2,7 +2,7 @@
   "$schema": "https://emdashcms.com/schemas/plugin/v1.json",
   "slug": "acta-seals",
   "name": "Acta Seals",
-  "version": "1.10.3",
+  "version": "1.10.4",
   "publisher": "did:web:vantages.app",
   "repo": "https://github.com/vantages-ai/acta-emdash-plugins",
   "license": "Apache-2.0",
@@ -58,6 +58,9 @@
         "collection",
         "submittedAt"
       ]
+    },
+    "handoff_verified": {
+      "indexes": []
     }
   },
   "admin": {
@@ -174,6 +177,25 @@
         "type": "boolean",
         "label": "Hold AI / MCP automated publishes for Role >= 40 human approval",
         "default": true
+      },
+      "clientAttestationMode": {
+        "type": "select",
+        "label": "Role 30 Client Attestation Policy",
+        "default": "advisory",
+        "options": [
+          {
+            "label": "Off",
+            "value": "off"
+          },
+          {
+            "label": "Advisory (badge & audit record)",
+            "value": "advisory"
+          },
+          {
+            "label": "Enforce on Tenant / Room Claims",
+            "value": "enforce_for_tenant_claims"
+          }
+        ]
       },
       "retentionDays": {
         "type": "number",

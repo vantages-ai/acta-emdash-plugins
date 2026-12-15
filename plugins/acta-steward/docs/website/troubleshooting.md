@@ -1,6 +1,6 @@
-# Troubleshooting -- Acta Steward (`v1.9.0`)
+# Troubleshooting -- Acta Steward (`v1.9.1`)
 
-<!-- SYNC:VERSION_HEADER slug=acta-steward version=1.9.0 id=r_ieznhgeueemaotfd -->
+<!-- SYNC:VERSION_HEADER slug=acta-steward version=1.9.1 id=r_ieznhgeueemaotfd -->
 
 ## Common Operational Diagnostics
 

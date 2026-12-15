@@ -1,4 +1,4 @@
-<!-- SYNC:VERSION_HEADER slug=acta-steward version=1.9.0 id=r_ieznhgeueemaotfd -->
+<!-- SYNC:VERSION_HEADER slug=acta-steward version=1.9.1 id=r_ieznhgeueemaotfd -->
 **Q: Are Acta Steward attestations legally equivalent to eIDAS electronic signatures?**
 No. Default consent wording explicitly clarifies that these are internal EU AI Act Art. 4 / Art. 14 governance attestation records hashed with RFC 8785, not eIDAS electronic signatures.
 

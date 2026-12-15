@@ -1,6 +1,6 @@
-# Troubleshooting -- Acta Seals (`v1.10.3`)
+# Troubleshooting -- Acta Seals (`v1.10.4`)
 
-<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.3 id=r_wrlaqngqttpwu6wv -->
+<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.4 id=r_wrlaqngqttpwu6wv -->
 
 ## Common Operational Diagnostics
 

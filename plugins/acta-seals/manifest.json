@@ -1,6 +1,6 @@
 {
   "id": "r_wrlaqngqttpwu6wv",
-  "version": "1.10.3",
+  "version": "1.10.4",
   "declaredAccess": {
     "content": {
       "read": {},
@@ -55,6 +55,9 @@
         "collection",
         "submittedAt"
       ]
+    },
+    "handoff_verified": {
+      "indexes": []
     }
   },
   "hooks": [
@@ -611,6 +614,25 @@
         "label": "Hold AI / MCP automated publishes for Role >= 40 human approval",
         "type": "boolean",
         "default": true
+      },
+      "clientAttestationMode": {
+        "label": "Role 30 Client Attestation Policy",
+        "type": "select",
+        "options": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "advisory",
+            "label": "Advisory (badge & audit record)"
+          },
+          {
+            "value": "enforce_for_tenant_claims",
+            "label": "Enforce on Tenant / Room Claims"
+          }
+        ],
+        "default": "advisory"
       },
       "retentionDays": {
         "label": "Audit History Retention Window (days)",

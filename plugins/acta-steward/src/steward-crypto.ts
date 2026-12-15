@@ -28,10 +28,15 @@ export interface StewardSettings {
   consentWording: string;
   expiryDays: number;
   retentionSignedRecordsYears: number;
+  aiProvider: 'deterministic_local' | 'openai' | 'anthropic' | 'cloudflare_gateway';
+  aiModel: string;
+  authorityMode: 'propose_with_approval' | 'read_only';
+  publicAskEnabled: boolean;
+  siteOrigin: string;
 }
 
 export const STEWARD_PLUGIN_ID = 'r_ieznhgeueemaotfd';
-export const STEWARD_VERSION = '1.9.0';
+export const STEWARD_VERSION = '1.9.1';
 export const STEWARD_RECORD_TYPE = 'GOVERNANCE_ATTESTATION_RECORD_NON_EIDAS';
 
 export const DEFAULT_STEWARD_SETTINGS: StewardSettings = {
@@ -40,6 +45,11 @@ export const DEFAULT_STEWARD_SETTINGS: StewardSettings = {
     'I confirm that I have reviewed this governance attestation record under EU AI Act Art. 4 and Art. 14 oversight rules. This is an internal governance attestation record, not an eIDAS electronic signature.',
   expiryDays: 365,
   retentionSignedRecordsYears: 5,
+  aiProvider: 'deterministic_local',
+  aiModel: 'gpt-4.1-mini',
+  authorityMode: 'propose_with_approval',
+  publicAskEnabled: true,
+  siteOrigin: 'https://vantages.app',
 };
 
 export const CONTRIBUTOR_MODULES = [
@@ -171,4 +181,95 @@ export function addDaysIso(iso: string, days: number): string {
 
 export function isHexSha256(value: string): boolean {
   return /^[a-f0-9]{64}$/.test(value);
+}
+
+function clampNum(raw: unknown, fallback: number, min: number, max: number): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.floor(n)));
+}
+
+export async function readStewardByokSecret(ctx: any): Promise<string | null> {
+  try {
+    if (typeof ctx?.settings?.get === 'function') {
+      const val = await ctx.settings.get('aiApiKey');
+      return typeof val === 'string' && val.trim() ? val.trim() : null;
+    }
+  } catch {
+    // Fail-closed: treat unavailable secret as deterministic zero-LLM mode
+  }
+  return null;
+}
+
+export async function readStewardSettings(ctx: any): Promise<StewardSettings> {
+  let raw: Record<string, unknown> = {};
+  try {
+    if (typeof ctx?.settings?.getAll === 'function') {
+      raw = (await ctx.settings.getAll()) || {};
+    } else if (typeof ctx?.settings?.get === 'function') {
+      const [cv, cw, ed, ry, prov, mod, authMode, pubAsk, sOrg] = await Promise.all([
+        ctx.settings.get('consentVersion'),
+        ctx.settings.get('consentWording'),
+        ctx.settings.get('expiryDays'),
+        ctx.settings.get('retentionSignedRecordsYears'),
+        ctx.settings.get('aiProvider'),
+        ctx.settings.get('aiModel'),
+        ctx.settings.get('authorityMode'),
+        ctx.settings.get('publicAskEnabled'),
+        ctx.settings.get('siteOrigin'),
+      ]);
+      raw = {
+        consentVersion: cv,
+        consentWording: cw,
+        expiryDays: ed,
+        retentionSignedRecordsYears: ry,
+        aiProvider: prov,
+        aiModel: mod,
+        authorityMode: authMode,
+        publicAskEnabled: pubAsk,
+        siteOrigin: sOrg,
+      };
+    }
+  } catch {
+    raw = {};
+  }
+  const consentVersion =
+    typeof raw.consentVersion === 'string' && raw.consentVersion.trim()
+      ? raw.consentVersion.trim().slice(0, 40)
+      : DEFAULT_STEWARD_SETTINGS.consentVersion;
+  const consentWording =
+    typeof raw.consentWording === 'string' && raw.consentWording.trim()
+      ? raw.consentWording.trim().slice(0, 600)
+      : DEFAULT_STEWARD_SETTINGS.consentWording;
+  const rawProv = String(raw.aiProvider || '').trim();
+  const aiProvider: StewardSettings['aiProvider'] =
+    rawProv === 'openai' || rawProv === 'anthropic' || rawProv === 'cloudflare_gateway'
+      ? rawProv
+      : DEFAULT_STEWARD_SETTINGS.aiProvider;
+  const aiModel =
+    typeof raw.aiModel === 'string' && raw.aiModel.trim()
+      ? raw.aiModel.trim().slice(0, 80)
+      : DEFAULT_STEWARD_SETTINGS.aiModel;
+  const authorityMode: StewardSettings['authorityMode'] =
+    raw.authorityMode === 'read_only' ? 'read_only' : DEFAULT_STEWARD_SETTINGS.authorityMode;
+  const publicAskEnabled = raw.publicAskEnabled === false ? false : true;
+  const rawOrigin = typeof raw.siteOrigin === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(raw.siteOrigin.trim())
+    ? raw.siteOrigin.trim().replace(/\/+$/, '')
+    : DEFAULT_STEWARD_SETTINGS.siteOrigin;
+  return {
+    consentVersion,
+    consentWording,
+    expiryDays: clampNum(raw.expiryDays, DEFAULT_STEWARD_SETTINGS.expiryDays, 30, 1825),
+    retentionSignedRecordsYears: clampNum(
+      raw.retentionSignedRecordsYears,
+      DEFAULT_STEWARD_SETTINGS.retentionSignedRecordsYears,
+      1,
+      15,
+    ),
+    aiProvider,
+    aiModel,
+    authorityMode,
+    publicAskEnabled,
+    siteOrigin: rawOrigin,
+  };
 }

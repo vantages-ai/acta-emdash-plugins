@@ -3,17 +3,17 @@
 > **Suite:** VOS Acta 5-Pillar EmDash Governance Suite -- Pillar 3 -- Publish Interlock & Cryptographic Evidence Seals
 > **Promise:** *"A license to run AI that revokes itself."*
 
-<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.3 id=r_wrlaqngqttpwu6wv -->
+<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.4 id=r_wrlaqngqttpwu6wv -->
 | Property | Verified Value |
 | :--- | :--- |
 | Package | `@vantages/acta-seals` |
-| Live D1 Version | `1.10.3` |
+| Live D1 Version | `1.10.4` |
 | Registry Plugin ID | `r_wrlaqngqttpwu6wv` |
 | Publisher Identity | `did:web:vantages.app` (`https://vantages.app`) |
 | License | `Apache-2.0` |
-| Bundle SHA-256 | `f3cfd02e4cacf09524a99ec2a9014effee5c4b133cff80d282f7f5c2534bb9ed` |
-| Manifest SHA-256 | `be775dfec0118c2904f13393b8abf41923bd201cd8b489ac0320360956e62b63` |
-| Backend SHA-256 | `8fe7ed835f0664f0077a2b17d3c5c27f0d4d7ca57640645247542fa32e74b1a2` |
+| Bundle SHA-256 | `7ec6002bd5814904fc8aeef22f34546aea684ae1d6abfbc79082142ca07bb880` |
+| Manifest SHA-256 | `2dc322626dc654866dc88550eca4a7e4bc263cd1d478fbbf7c9db78866ebbe5e` |
+| Backend SHA-256 | `d2b9b60121d46988039ba6b6b07bd94b8ac4167368c5252bf7a29f76e0c40b10` |
 | Public Store Page | `https://vantages.app/plugins/acta-seals` |
 | Living Passport | `https://vantages.app/showcase/acta-seals-sigil` |
 | Public Source Repo | `https://github.com/vantages-ai/acta-emdash-plugins` |
@@ -32,7 +32,7 @@ Runs pre-publish content policy enforcement (enforce vs observe), compares saved
 
 - **Declared Capabilities:** `content:read`, `content:revisions:read`, `content:publish`, `schema:read`, `hooks.content-policy:register`, `network:request`
 - **Allowed Hosts:** `vantages.app`
-- **Storage Collections:** `seals`, `seals_settings`, `seal_submissions`
+- **Storage Collections:** `seals`, `seals_settings`, `seal_submissions`, `handoff_verified`
 - **Admin Surfaces:** `/_emdash/admin -> Governance -> Acta Seals` (Pages: `/seals`, Widgets: `esl-summary`, Editor Panels: `seal`)
 - **MCP Tools (`6`):** `acta_seals_docket_overview` (`content:read`), `acta_submit_for_editorial_approval` (`content:edit_own_drafts`), `acta_request_notarial_seal` (`content:edit_any`), `acta_seals_field_changes` (`content:read`), `acta_seals_send_back` (`content:edit_any`), `acta_seals_approval_queue` (`content:read`)
 - **HTTP / Block Routes (`13`):** `admin`, `editor/seal`, `mcp/docket`, `mcp/submit-approval`, `mcp/request-seal`, `mcp/changes`, `mcp/send-back`, `mcp/queue`, `settings`, `health`, `counter-sign`, `hydrate-corpus`, `ping-intake`

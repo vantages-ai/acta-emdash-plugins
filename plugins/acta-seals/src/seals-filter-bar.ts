@@ -159,13 +159,70 @@ export function applySealsFilterAndCursor(
   };
 }
 
+export function extractPasskeyHandoffPrefill(
+  req: any,
+  input: any,
+): { claimId: string; draftHash: string; tenantId: string; nonce: string } | null {
+  let claimId = safeStr(input?.values?.handoff_claim || input?.handoff_claim, 100);
+  let draftHash = safeStr(input?.values?.handoff_hash || input?.handoff_hash, 64);
+  let tenantId = safeStr(input?.values?.handoff_tenant || input?.handoff_tenant, 80);
+  let nonce = safeStr(input?.values?.handoff_nonce || input?.handoff_nonce, 64);
+  if (req?.url) {
+    try {
+      const u = new URL(String(req.url));
+      if (!claimId) claimId = safeStr(u.searchParams.get('handoff_claim') || '', 100);
+      if (!draftHash) draftHash = safeStr(u.searchParams.get('handoff_hash') || '', 64);
+      if (!tenantId) tenantId = safeStr(u.searchParams.get('handoff_tenant') || '', 80);
+      if (!nonce) nonce = safeStr(u.searchParams.get('handoff_nonce') || '', 64);
+    } catch {
+      // ignore malformed URL
+    }
+  }
+  if (!claimId || !/^[a-f0-9]{64}$/i.test(draftHash) || !/^[a-z0-9_-]{8,64}$/i.test(nonce)) return null;
+  return { claimId, draftHash, tenantId: tenantId || 'default', nonce };
+}
+
+export async function checkVerifiedPasskeyHandoffPrefill(
+  ctx: any,
+  req: any,
+  input: any,
+): Promise<boolean> {
+  const prefill = extractPasskeyHandoffPrefill(req, input);
+  if (!prefill) return false;
+  const hvStore =
+    ctx?.storage?.handoff_verified ||
+    (typeof ctx?.storage?.collection === 'function' ? ctx.storage.collection('handoff_verified') : null);
+  const hvRow = hvStore?.get
+    ? await Promise.resolve()
+        .then(() => hvStore.get(`handoff:${prefill.claimId}:${prefill.nonce}`))
+        .catch(() => null)
+    : null;
+  return Boolean(
+    hvRow &&
+      String(hvRow.claimId || '') === prefill.claimId &&
+      String(hvRow.draftHash || '') === prefill.draftHash,
+  );
+}
+
 export function buildSealsFilterBarBlocks(
   criteria: SealsFilterCriteria,
   availableCollections: string[],
   pageInfo: FilteredSealsPage,
   driftPrefill: DriftPrefillContext | null,
+  req?: any,
+  input?: any,
+  handoffVerified = false,
 ): any[] {
   const blocks: any[] = [];
+  const handoffPrefill = extractPasskeyHandoffPrefill(req, input);
+  if (handoffPrefill && handoffVerified) {
+    blocks.push({
+      type: 'banner',
+      variant: 'default',
+      title: `Passkey Seal Handoff Verified: ${handoffPrefill.claimId}`,
+      description: `External MCP App requested Art. 14 Passkey oversight (tenant=${handoffPrefill.tenantId}, digest=${handoffPrefill.draftHash.slice(0, 16)}...). Review the matching entry below and approve with Role >= 40 / Role 50.`,
+    });
+  }
   if (driftPrefill) {
     blocks.push({
       type: 'banner',

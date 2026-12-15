@@ -1,6 +1,6 @@
 # Getting Started with Acta Steward (`@vantages/acta-steward`)
 
-<!-- SYNC:VERSION_HEADER slug=acta-steward version=1.9.0 id=r_ieznhgeueemaotfd -->
+<!-- SYNC:VERSION_HEADER slug=acta-steward version=1.9.1 id=r_ieznhgeueemaotfd -->
 
 ## Prerequisites & Cost Posture (`1 EUR = 10 VOS Credits`)
 

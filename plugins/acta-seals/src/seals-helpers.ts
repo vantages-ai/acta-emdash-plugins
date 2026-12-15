@@ -215,7 +215,7 @@ export async function resolveWatchedCollections(
   } catch {
     // Fallback to baseline collections when schema:read is unavailable in offline test harness
   }
-  return { collections: ['posts', 'pages'], source: 'fallback' };
+  return { collections: ['posts', 'pages', 'sigil_claims', 'ec_sigil_claims'], source: 'fallback' };
 }
 
 export function getSealsStore(ctx: any) {
@@ -321,12 +321,45 @@ export async function readPluginSettings(ctx: any) {
   const reviewIntervalDays = Number.isFinite(rawDays) ? Math.min(3650, Math.max(1, Math.round(rawDays))) : 90;
   const autoExpireToDraft = (await getVal('autoExpireToDraft', false)) === true;
   const roomLicenseKey = String(await getVal('roomLicenseKey', legacy?.roomLicenseKey || '')).trim();
-  return { gateMode, watchedCollections, watchedSource, reviewIntervalDays, autoExpireToDraft, roomLicenseKey };
+  const rawClientMode = String(await getVal('clientAttestationMode', 'advisory')).trim().toLowerCase();
+  const clientAttestationMode: 'off' | 'advisory' | 'enforce_for_tenant_claims' =
+    rawClientMode === 'off' || rawClientMode === 'enforce_for_tenant_claims' ? rawClientMode : 'advisory';
+  return {
+    gateMode,
+    watchedCollections,
+    watchedSource,
+    reviewIntervalDays,
+    autoExpireToDraft,
+    roomLicenseKey,
+    clientAttestationMode,
+  };
 }
 
 export function addDaysIso(fromIso: string, days: number): string {
   const ms = Date.parse(fromIso || new Date().toISOString()) || Date.now();
   return new Date(ms + days * 86_400_000).toISOString();
+}
+
+export function resolveActorRoleLevel(user: any): number {
+  if (!user) return 0;
+  if (user.isSteward === true) return 50;
+  const rawRole = String(user.role || '').trim().toLowerCase();
+  const roleMap: Record<string, number> = {
+    admin: 50,
+    editor: 40,
+    author: 30,
+    contributor: 20,
+    subscriber: 10,
+  };
+  const explicit = Number(user.roleLevel ?? user.role);
+  if (Number.isFinite(explicit) && explicit > 0) return explicit;
+  return roleMap[rawRole] ?? 0;
+}
+
+export function isClientLeadActor(user: any): boolean {
+  if (!user) return false;
+  if (String(user.role || '').trim().toLowerCase() === 'author') return true;
+  return resolveActorRoleLevel(user) === 30;
 }
 
 export function isStewardActor(user: any): boolean {
@@ -364,9 +397,11 @@ export function summarizeRecordState(rec: any, nowIso: string): string {
   if (raw === 'VOIDED_ON_DRIFT') return 'VOIDED_ON_DRIFT';
   if (raw === 'SEALED_ACTIVE') return 'SEALED_ACTIVE';
   if (raw === 'SEAL_REQUESTED') return 'SEAL_REQUESTED';
+  if (raw === 'CLIENT_ATTESTED') return 'CLIENT_ATTESTED';
   if (raw === 'EXPIRED_UNPUBLISHED' || raw === 'EXPIRED_DUE') return raw;
   if (rec?.active && rec?.expiresAt && rec.expiresAt <= nowIso) return 'EXPIRED_DUE';
   if (rec?.due && rec.due <= nowIso) return 'REVIEW_OVERDUE';
+  if (rec?.clientAttestedDigest && !rec?.approvedDigest) return 'CLIENT_ATTESTED';
   return raw;
 }
 

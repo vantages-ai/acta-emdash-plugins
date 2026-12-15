@@ -1,19 +1,41 @@
 {
   "id": "r_ieznhgeueemaotfd",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "declaredAccess": {
     "content": {
       "read": {}
     },
     "schema": {
       "read": {}
+    },
+    "admin": {
+      "editorDraftRead": {},
+      "editorDraftPatch": {}
+    },
+    "network": {
+      "request": {
+        "allowedHosts": [
+          "api.openai.com",
+          "api.anthropic.com",
+          "api.cloudflare.com",
+          "gateway.ai.cloudflare.com"
+        ]
+      }
     }
   },
   "capabilities": [
     "content:read",
-    "schema:read"
+    "schema:read",
+    "admin.editor-draft:read",
+    "admin.editor-draft:patch",
+    "network:request"
   ],
-  "allowedHosts": [],
+  "allowedHosts": [
+    "api.openai.com",
+    "api.anthropic.com",
+    "api.cloudflare.com",
+    "gateway.ai.cloudflare.com"
+  ],
   "storage": {
     "steward_art4": {
       "indexes": []
@@ -41,9 +63,25 @@
         "eventType",
         "createdAt"
       ]
+    },
+    "steward_search_index": {
+      "indexes": [
+        "collection",
+        "slug"
+      ]
+    },
+    "steward_rate_limits": {
+      "indexes": [
+        "actorKey"
+      ]
     }
   },
-  "hooks": [],
+  "hooks": [
+    "content:afterSave",
+    "content:afterPublish",
+    "content:afterUnpublish",
+    "content:afterDelete"
+  ],
   "routes": [
     {
       "name": "admin",
@@ -52,6 +90,52 @@
         "POST"
       ],
       "permission": "content:read_drafts"
+    },
+    {
+      "name": "editor/assistant",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "ask",
+      "methods": [
+        "POST"
+      ],
+      "public": true
+    },
+    {
+      "name": "widget-config",
+      "methods": [
+        "GET"
+      ],
+      "public": true,
+      "cacheControl": "public, max-age=60"
+    },
+    {
+      "name": "mcp/ask",
+      "methods": [
+        "POST"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "mcp/playbooks",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read"
+    },
+    {
+      "name": "mcp/connect-guide",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "permission": "content:read"
     },
     {
       "name": "health",
@@ -115,6 +199,63 @@
         "default": 5,
         "min": 1,
         "max": 15
+      },
+      "aiProvider": {
+        "label": "Assistant AI Provider (BYOK or Deterministic Zero-LLM)",
+        "type": "select",
+        "options": [
+          {
+            "value": "deterministic_local",
+            "label": "Deterministic Cited Index (0 LLM cost)"
+          },
+          {
+            "value": "openai",
+            "label": "OpenAI (BYOK api.openai.com)"
+          },
+          {
+            "value": "anthropic",
+            "label": "Anthropic (BYOK api.anthropic.com)"
+          },
+          {
+            "value": "cloudflare_gateway",
+            "label": "Cloudflare AI Gateway (BYOK)"
+          }
+        ],
+        "default": "deterministic_local"
+      },
+      "aiApiKey": {
+        "label": "BYOK LLM API Key (Encrypted)",
+        "type": "secret"
+      },
+      "aiModel": {
+        "label": "BYOK Model Identifier",
+        "type": "string",
+        "default": "gpt-4.1-mini"
+      },
+      "authorityMode": {
+        "label": "Editor Panel Authority Mode",
+        "type": "select",
+        "options": [
+          {
+            "value": "propose_with_approval",
+            "label": "Propose Draft Patch (Human-Reviewed)"
+          },
+          {
+            "value": "read_only",
+            "label": "Read-Only Advisory"
+          }
+        ],
+        "default": "propose_with_approval"
+      },
+      "publicAskEnabled": {
+        "label": "Enable Public Cited POST /ask Route",
+        "type": "boolean",
+        "default": true
+      },
+      "siteOrigin": {
+        "label": "Canonical Site Origin (for Triple-MCP Connect)",
+        "type": "string",
+        "default": "https://vantages.app"
       }
     },
     "pages": [
@@ -130,6 +271,32 @@
         "id": "steward-progress",
         "title": "Art. 4 Steward Progress",
         "size": "half"
+      }
+    ],
+    "editorPanels": [
+      {
+        "id": "steward-editor-assistant",
+        "title": "Acta Steward Assistant",
+        "route": "editor/assistant",
+        "collections": [
+          "posts",
+          "pages",
+          "docs",
+          "listings",
+          "atlas"
+        ],
+        "draft": {
+          "read": {
+            "fields": [
+              "summary"
+            ]
+          },
+          "patch": {
+            "fields": [
+              "summary"
+            ]
+          }
+        }
       }
     ]
   },
@@ -181,6 +348,54 @@
             }
           },
           "additionalProperties": true
+        }
+      },
+      {
+        "name": "steward_ask_docs",
+        "description": "Query the indexed EmDash governance corpus with citations and an RFC 8785 retrieval digest (0 Cr).",
+        "route": "mcp/ask",
+        "permission": "content:read",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "steward_list_playbooks",
+        "description": "List 1-click governance playbooks mapped to the 10 canonical A0..A5 Acta AI actions (0 Cr).",
+        "route": "mcp/playbooks",
+        "permission": "content:read",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "steward_mcp_connect_config",
+        "description": "Generate ready-to-copy Triple-MCP Connect configs for Claude, ChatGPT, VS Code, Cursor, Goose, and Antigravity (0 Cr).",
+        "route": "mcp/connect-guide",
+        "permission": "content:read",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "siteOrigin": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
         }
       }
     ]

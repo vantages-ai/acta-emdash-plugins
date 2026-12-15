@@ -11,25 +11,22 @@ import {
   STEWARD_PLUGIN_ID,
   STEWARD_RECORD_TYPE,
   STEWARD_VERSION,
-  computeSubjectHash,
 } from './steward-crypto.js';
 import {
-  createAttestationEnvelope,
-  listAuditEvents,
   listEnvelopes,
   listTemplates,
   lookupPublicAttestationStatus,
+  readStewardByokSecret,
   readStewardSettings,
-  recordAttestationOnEnvelope,
-  revokeAttestationEnvelope,
-  saveCustomTemplate,
 } from './steward-store.js';
 import {
-  buildStewardAdminBlocks,
-  buildStewardRole40BannerBlocks,
-  buildStewardWidgetBlocks,
-  type StewardAdminTab,
-} from './steward-blocks.js';
+  answerStewardGroundedQuery,
+  checkStewardAskRateLimit,
+  indexEntryForStewardAsk,
+  removeEntryFromStewardAsk,
+} from './steward-ask-index.js';
+import { GOVERNANCE_10_ACTION_PLAYBOOKS, buildTripleMcpConnectBundle } from './steward-mcp-connect.js';
+import { handleStewardAdminRoute, handleStewardEditorAssistantRoute } from './steward-editor-panel.js';
 
 function resolveActorContext(arg1: any, arg2: any) {
   const ctx = arg2 || {};
@@ -72,152 +69,88 @@ const plugin: SandboxedPlugin = {
     admin: {
       permission: 'content:read_drafts',
       methods: ['GET', 'POST'],
+      handler: async (arg1: any, arg2: any) => handleStewardAdminRoute(resolveActorContext(arg1, arg2)),
+    },
+    'editor/assistant': {
+      permission: 'content:read',
+      methods: ['GET', 'POST'],
       handler: async (arg1: any, arg2: any) => {
-        const { ctx, input, ui, actorRole, isPlatformAdmin, hasActor, actorId, tenantId } =
-          resolveActorContext(arg1, arg2);
-        const nowIso = new Date().toISOString();
-        const page = String(input?.page || '');
-        const isWidget =
-          page.startsWith('widget:') || ui?.surface === 'dashboard-widget' || Boolean(ctx?.widget);
-
-        let colsCount = 0;
-        try {
-          const cols = await ctx?.schema?.listCollections?.();
-          colsCount = Array.isArray(cols) ? cols.length : 0;
-        } catch {
-          colsCount = 0;
+        const { ctx, input, ui, actor } = resolveActorContext(arg1, arg2);
+        const [settings, aiApiKey] = await Promise.all([readStewardSettings(ctx), readStewardByokSecret(ctx)]);
+        return handleStewardEditorAssistantRoute({ ctx, input, ui, user: actor, settings, aiApiKey });
+      },
+    },
+    ask: {
+      public: true,
+      methods: ['POST'],
+      handler: async (arg1: any, arg2: any) => {
+        const { ctx, input, hasActor, actorId } = resolveActorContext(arg1, arg2);
+        const [settings, aiApiKey] = await Promise.all([readStewardSettings(ctx), readStewardByokSecret(ctx)]);
+        if (!settings.publicAskEnabled) {
+          return { ok: false, statusCode: 403, error: 'PUBLIC_ASK_DISABLED', creditsDebited: 0 };
         }
-
+        const reqHeaders = arg1?.request?.headers || arg1?.headers;
+        const cfIp =
+          typeof reqHeaders?.get === 'function'
+            ? reqHeaders.get('cf-connecting-ip')
+            : reqHeaders?.['cf-connecting-ip'];
+        const rateKey = String(arg1?.requestMeta?.ip || cfIp || (hasActor ? actorId : 'public_anon')).trim().slice(0, 128);
+        const rl = await checkStewardAskRateLimit(ctx, rateKey, 20);
+        if (!rl.allowed) {
+          return { ok: false, statusCode: 429, error: 'ASK_RATE_LIMIT_EXCEEDED', creditsDebited: 0 };
+        }
+        const query = String(input?.query || input?.prompt || '').trim();
+        return answerStewardGroundedQuery(ctx, query, settings, aiApiKey);
+      },
+    },
+    'widget-config': {
+      public: true,
+      methods: ['GET'],
+      cacheControl: 'public, max-age=60',
+      handler: async (arg1: any, arg2: any) => {
+        const ctx = arg2 || {};
         const settings = await readStewardSettings(ctx);
-        const actionId = String(input?.action_id || '');
-        const values = (input?.values && typeof input.values === 'object' ? input.values : {}) as Record<string, any>;
-
-        if (isWidget) {
-          const [templates, envelopes] = await Promise.all([
-            listTemplates(ctx, tenantId, nowIso),
-            listEnvelopes(ctx, tenantId, nowIso),
-          ]);
-          const activeArt4Count = envelopes.filter(
-            (e) => e.templateKind === 'art4' && e.status === 'ACTIVE',
-          ).length;
-          return {
-            blocks: buildStewardWidgetBlocks({
-              activeArt4Count,
-              templateCount: templates.length,
-              colsCount,
-            }),
-          };
-        }
-
-        // Role < 40 guard: allow self-attestation on own pending envelope, block full admin
-        if (hasActor && actorRole < 40 && !isPlatformAdmin) {
-          const actorHash = await computeSubjectHash(actorId);
-          let toast: { type: 'success' | 'error'; message: string } | undefined;
-          if (actionId === 'record_attestation') {
-            const envelopeId = String(values.envelope_id || '').trim();
-            const existingEnvelopes = await listEnvelopes(ctx, tenantId, nowIso);
-            const target = existingEnvelopes.find((e) => e.id === envelopeId && e.subjectHash === actorHash);
-            if (!target) {
-              toast = { type: 'error', message: 'You may only attest your own pending Art. 4 envelope.' };
-            } else {
-              const res = await recordAttestationOnEnvelope(
-                ctx,
-                tenantId,
-                actorId,
-                { envelopeId, consentConfirmed: isConsentChecked(values.consent_confirmed) },
-                nowIso,
-              );
-              toast = { type: res.ok ? 'success' : 'error', message: res.message };
-            }
-          }
-          const updatedEnvelopes = await listEnvelopes(ctx, tenantId, nowIso);
-          const ownPending = updatedEnvelopes.filter(
-            (e) => e.subjectHash === actorHash && e.status === 'PENDING',
-          );
-          const blocks = buildStewardRole40BannerBlocks(ownPending, settings);
-          return toast ? { blocks, toast } : { blocks };
-        }
-
-        let activeTab: StewardAdminTab = 'envelopes';
-        if (actionId === 'tab_templates' || actionId === 'save_template') activeTab = 'templates';
-        else if (actionId === 'tab_settings') activeTab = 'settings';
-        else if (input?.tab === 'templates' || input?.tab === 'settings') activeTab = input.tab;
-
-        let toast: { type: 'success' | 'error'; message: string } | undefined;
-        const isMutationAction =
-          actionId === 'create_envelope' ||
-          actionId === 'record_attestation' ||
-          actionId.startsWith('revoke_envelope_') ||
-          actionId === 'save_template';
-
-        if (isMutationAction && (!hasActor || (actorRole < 40 && !isPlatformAdmin))) {
-          toast = { type: 'error', message: 'STEWARD_ROLE_40_REQUIRED: Authenticated Role >= 40 actor required for mutations.' };
-        } else if (actionId === 'create_envelope') {
-          const res = await createAttestationEnvelope(
-            ctx,
-            tenantId,
-            actorId,
-            {
-              templateId: String(values.template_id || 'tpl_art4_ai_literacy'),
-              subjectId: String(values.subject_id || ''),
-              note: String(values.note || ''),
-            },
-            nowIso,
-          );
-          toast = { type: res.ok ? 'success' : 'error', message: res.message };
-        } else if (actionId === 'record_attestation') {
-          const res = await recordAttestationOnEnvelope(
-            ctx,
-            tenantId,
-            actorId,
-            {
-              envelopeId: String(values.envelope_id || '').trim(),
-              consentConfirmed: isConsentChecked(values.consent_confirmed),
-            },
-            nowIso,
-          );
-          toast = { type: res.ok ? 'success' : 'error', message: res.message };
-        } else if (actionId.startsWith('revoke_envelope_')) {
-          const envelopeId = actionId.slice('revoke_envelope_'.length).trim();
-          const res = await revokeAttestationEnvelope(
-            ctx,
-            tenantId,
-            actorId,
-            { envelopeId, reason: 'Revoked by Steward in Admin UI' },
-            nowIso,
-          );
-          toast = { type: res.ok ? 'success' : 'error', message: res.message };
-        } else if (actionId === 'save_template') {
-          const res = await saveCustomTemplate(
-            ctx,
-            tenantId,
-            actorId,
-            {
-              kind: String(values.template_kind || 'art4'),
-              title: String(values.template_title || ''),
-              summary: String(values.template_title || ''),
-              bodyText: String(values.template_body || ''),
-            },
-            nowIso,
-          );
-          toast = { type: res.ok ? 'success' : 'error', message: res.message };
-        }
-
-        const [templates, envelopes, auditEvents] = await Promise.all([
-          listTemplates(ctx, tenantId, nowIso),
-          listEnvelopes(ctx, tenantId, nowIso),
-          listAuditEvents(ctx, tenantId),
-        ]);
-
-        const blocks = buildStewardAdminBlocks({
-          activeTab,
-          templates,
-          envelopes,
-          auditEvents,
-          settings,
-          colsCount,
-        });
-        return toast ? { blocks, toast } : { blocks };
+        return {
+          ok: true,
+          pluginId: STEWARD_PLUGIN_ID,
+          enabled: settings.publicAskEnabled,
+          provider: settings.aiProvider,
+          askRoute: `/_emdash/api/plugins/${STEWARD_PLUGIN_ID}/ask`,
+        };
+      },
+    },
+    'mcp/ask': {
+      permission: 'content:read',
+      methods: ['POST'],
+      handler: async (arg1: any, arg2: any) => {
+        const { ctx, input } = resolveActorContext(arg1, arg2);
+        const [settings, aiApiKey] = await Promise.all([readStewardSettings(ctx), readStewardByokSecret(ctx)]);
+        return answerStewardGroundedQuery(ctx, String(input?.query || ''), settings, aiApiKey);
+      },
+    },
+    'mcp/playbooks': {
+      permission: 'content:read',
+      methods: ['GET', 'POST'],
+      handler: async () => ({
+        ok: true,
+        pluginId: STEWARD_PLUGIN_ID,
+        creditsDebited: 0,
+        playbooks: GOVERNANCE_10_ACTION_PLAYBOOKS,
+      }),
+    },
+    'mcp/connect-guide': {
+      permission: 'content:read',
+      methods: ['GET', 'POST'],
+      handler: async (arg1: any, arg2: any) => {
+        const { ctx, input } = resolveActorContext(arg1, arg2);
+        const settings = await readStewardSettings(ctx);
+        const origin = typeof input?.siteOrigin === 'string' && input.siteOrigin.trim() ? input.siteOrigin : settings.siteOrigin;
+        return {
+          ok: true,
+          pluginId: STEWARD_PLUGIN_ID,
+          creditsDebited: 0,
+          ...buildTripleMcpConnectBundle(origin, STEWARD_PLUGIN_ID),
+        };
       },
     },
     health: {
@@ -230,8 +163,8 @@ const plugin: SandboxedPlugin = {
         version: STEWARD_VERSION,
         publisherDid: 'did:web:vantages.app',
         docsMcpEndpoint: 'https://docs.emdashcms.com/mcp',
-        tabs: ['envelopes', 'templates', 'settings'],
-        mcpTools: ['acta_steward_attestations'],
+        tabs: ['envelopes', 'assistant', 'playbooks', 'connect', 'templates', 'settings'],
+        mcpTools: ['acta_steward_attestations', 'steward_ask_docs', 'steward_list_playbooks', 'steward_mcp_connect_config'],
         publicAttestationStatusRoute: 'attestation-status',
         recordType: STEWARD_RECORD_TYPE,
       }),
@@ -377,6 +310,61 @@ const plugin: SandboxedPlugin = {
         } as any,
         destructive: false,
       },
+      steward_ask_docs: {
+        description: 'Query the indexed EmDash governance corpus with citations and an RFC 8785 retrieval digest (0 Cr).',
+        route: 'mcp/ask',
+        input: {
+          type: 'object',
+          properties: {
+            query: { type: 'string', minLength: 1 },
+          },
+          required: ['query'],
+          additionalProperties: false,
+        } as any,
+        destructive: false,
+      },
+      steward_list_playbooks: {
+        description: 'List 1-click governance playbooks mapped to the 10 canonical A0..A5 Acta AI actions (0 Cr).',
+        route: 'mcp/playbooks',
+        input: { type: 'object', properties: {}, additionalProperties: false } as any,
+        destructive: false,
+      },
+      steward_mcp_connect_config: {
+        description: 'Generate ready-to-copy Triple-MCP Connect configs for Claude, ChatGPT, VS Code, Cursor, Goose, and Antigravity (0 Cr).',
+        route: 'mcp/connect-guide',
+        input: {
+          type: 'object',
+          properties: { siteOrigin: { type: 'string' } },
+          additionalProperties: false,
+        } as any,
+        destructive: false,
+      },
+    },
+  },
+  hooks: {
+    'content:afterSave': async (event: any, ctx: any) => {
+      const entry = event?.content || event;
+      const col = String(event?.collection || entry?.collection || 'posts');
+      const settings = await readStewardSettings(ctx);
+      await indexEntryForStewardAsk(ctx, col, entry, settings.siteOrigin);
+    },
+    'content:afterPublish': async (event: any, ctx: any) => {
+      const entry = event?.content || event;
+      const col = String(event?.collection || entry?.collection || 'posts');
+      const settings = await readStewardSettings(ctx);
+      await indexEntryForStewardAsk(ctx, col, { ...entry, status: 'published' }, settings.siteOrigin);
+    },
+    'content:afterUnpublish': async (event: any, ctx: any) => {
+      const entry = event?.content || event;
+      const col = String(event?.collection || entry?.collection || 'posts');
+      const entryId = String(event?.id || entry?.id || '');
+      if (entryId) await removeEntryFromStewardAsk(ctx, col, entryId);
+    },
+    'content:afterDelete': async (event: any, ctx: any) => {
+      const entry = event?.content || event;
+      const col = String(event?.collection || entry?.collection || 'posts');
+      const entryId = String(event?.id || entry?.id || '');
+      if (entryId) await removeEntryFromStewardAsk(ctx, col, entryId);
     },
   },
 };

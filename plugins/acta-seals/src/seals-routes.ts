@@ -11,19 +11,20 @@
 
 import {
   PLUGIN_ID, addDaysIso, canonicalJcs, clampX402Caps,
-  computeActaContentDigestV1, extractEmskTokenFromHeaders, getActorId, getSealsStore, isReviewerOrStewardActor,
-  isStewardActor, isValidInteraction, normalizePagePath, normalizeRouteArgs, normalizeSubroute,
-  parseWatchedCollections, readPluginSettings, resolveEntryAuthorId, resolveWatchedCollections,
-  sha256HexWebCrypto, summarizeRecordState,
+  computeActaContentDigestV1, extractEmskTokenFromHeaders, getActorId, getSealsStore, isClientLeadActor,
+  isReviewerOrStewardActor, isStewardActor, isValidInteraction, normalizePagePath, normalizeRouteArgs,
+  normalizeSubroute, parseWatchedCollections, readPluginSettings, resolveActorRoleLevel, resolveEntryAuthorId,
+  resolveWatchedCollections, sha256HexWebCrypto, summarizeRecordState,
 } from './seals-helpers.js';
 import { buildAdminBlocks, buildEditorPanelBlocks, buildSealsNavActions } from './seals-ui-and-schemas.js';
 import { handleSubmissionsAdminAction } from './seals-submissions-ui.js';
-import { detectUnsavedEditorDraftDrift, requestNotarialSealBounded } from './seals-editor-guard.js';
+import { detectUnsavedEditorDraftDrift, executeClientAttestDigest, requestNotarialSealBounded } from './seals-editor-guard.js';
 import { enrichApprovalsWithDiffSummary, resolveEditorFieldDiffBlocks } from './seals-diff.js';
 import { appendRelease1BSealsUiBlocks, handleRelease1BAdminAction, handleRelease1BEditorAction } from './seals-mcp-v1101.js';
 import {
   applySealsFilterAndCursor,
   buildSealsFilterBarBlocks,
+  checkVerifiedPasskeyHandoffPrefill,
   extractDriftPrefill,
   parseSealsFilterCriteria,
 } from './seals-filter-bar.js';
@@ -95,7 +96,8 @@ export async function handleAdminRoute(arg1: any, arg2: any) {
   const driftPrefill = extractDriftPrefill(req, input);
   const baseBlocks = buildAdminBlocks(pagePath, filteredPage.items, settings, nowIso);
   const availCols = Array.from(new Set([...(settings.watchedCollections || []), ...activeRecords.map((r: any) => String(r?.collection || ''))])).filter(Boolean);
-  const filterBlocks = buildSealsFilterBarBlocks(filterCriteria, availCols, filteredPage, driftPrefill);
+  const handoffVerified = await checkVerifiedPasskeyHandoffPrefill(ctx, req, input);
+  const filterBlocks = buildSealsFilterBarBlocks(filterCriteria, availCols, filteredPage, driftPrefill, req, input, handoffVerified);
   const mergedBlocks = [...baseBlocks.slice(0, 2), ...filterBlocks, ...baseBlocks.slice(2)];
   const blocks = await enrichApprovalsWithDiffSummary(ctx, pagePath, filteredPage.items, mergedBlocks);
   appendRelease1BSealsUiBlocks(blocks, { surface: pagePath === '/approvals' ? 'approvals' : 'other', isReviewerOrSteward: isReviewerOrStewardActor(user), isSteward: isStewardActor(user), pendingCount: activeRecords.filter((r: any) => r?.state === 'PENDING_APPROVAL' || r?.approvalRequested === true).length });
@@ -188,6 +190,12 @@ export async function handleEditorSealRoute(arg1: any, arg2: any) {
         toast = { type: 'success', message: 'Approval requested for current digest.' };
       }
     }
+  } else if (input?.type === 'block_action' && input.action_id === 'client_attest_digest') {
+    const res = await executeClientAttestDigest({
+      input, user, entryRef, key, actorId, nowIso, store, versioned, record, liveEntry, draftEntry, draftDigest, liveDigest,
+    });
+    record = res.record;
+    toast = res.toast;
   } else if (
     (input?.type === 'block_action' && input.action_id === 'approve_digest') ||
     ((input?.type === 'form_submit' || input?.type === 'block_action') && input.action_id === 'express_approve_digest')
@@ -231,7 +239,7 @@ export async function handleEditorSealRoute(arg1: any, arg2: any) {
           approvalRequested: false,
           approvedBy: actorId,
           stewardOverride,
-          ...(isExpress ? { expressApproval: true, art14Attested: true, note: expressNote } : {}),
+          expressApproval: Boolean(isExpress), art14Attested: Boolean(isExpress && expressConfirmed), ...(isExpress ? { note: expressNote } : {}),
           approvedAt: nowIso,
           due: record?.due || addDaysIso(nowIso, settings.reviewIntervalDays),
           reviewOverdue: false,
@@ -293,6 +301,7 @@ export async function handleEditorSealRoute(arg1: any, arg2: any) {
   }
 
   const canReviewOrSeal = isReviewerOrStewardActor(user);
+  const actorRoleLevel = resolveActorRoleLevel(user);
   const canApproveFourEyes =
     canReviewOrSeal &&
     (isStewardActor(user) ||
@@ -307,6 +316,8 @@ export async function handleEditorSealRoute(arg1: any, arg2: any) {
     canApproveFourEyes,
     canReviewOrSeal,
     isSteward: isStewardActor(user),
+    actorRoleLevel,
+    isClientLead: isClientLeadActor(user),
     nowIso,
   });
   const art4LookupIdentity =
@@ -335,13 +346,13 @@ export async function handleSettingsRoute(arg1: any, arg2: any) {
     ctx?.storage?.seals_settings ||
     (typeof ctx?.storage?.collection === 'function' ? ctx.storage.collection('seals_settings') : null);
   const callerIsSteward =
-    isReviewerOrStewardActor(user) ||
+    isStewardActor(user) ||
     Boolean(ctx?.actor?.isSteward) ||
-    Number(ctx?.actor?.roleLevel ?? 0) >= 40;
+    Number(ctx?.actor?.roleLevel ?? 0) >= 50;
   const hasIdentityContext = Boolean(user || ctx?.actor);
   const method = String(req?.method || routeCtx?.request?.method || (input ? 'POST' : 'GET')).toUpperCase();
   if (method === 'POST') {
-    if (hasIdentityContext && !callerIsSteward) {
+    if (!hasIdentityContext || !callerIsSteward) {
       return { ok: false, statusCode: 403, error: 'STEWARD_ROLE_40_REQUIRED', creditsDebited: 0 };
     }
     const body =

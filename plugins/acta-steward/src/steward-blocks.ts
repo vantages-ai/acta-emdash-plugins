@@ -13,8 +13,10 @@ import {
   type StewardTemplateRecord,
 } from './steward-crypto.js';
 import type { StewardAuditEvent, StewardEnvelopeRecord } from './steward-store.js';
+import type { StewardAskResult } from './steward-ask-index.js';
+import { GOVERNANCE_10_ACTION_PLAYBOOKS, buildTripleMcpConnectBundle } from './steward-mcp-connect.js';
 
-export type StewardAdminTab = 'envelopes' | 'templates' | 'settings';
+export type StewardAdminTab = 'envelopes' | 'assistant' | 'playbooks' | 'connect' | 'templates' | 'settings';
 
 const MAX_ROWS = 12;
 
@@ -96,28 +98,50 @@ export function buildStewardRole40BannerBlocks(ownPendingEnvelopes: StewardEnvel
   return blocks;
 }
 
-function buildTabNavBlock(activeTab: StewardAdminTab): any {
+function buildTabNavBlock(activeTab: StewardAdminTab, isStewardOrEditor = true): any {
   return {
     type: 'actions',
     elements: [
       {
         type: 'button',
-        action_id: 'tab_envelopes',
-        label: 'Envelopes',
-        appearance: activeTab === 'envelopes' ? 'primary' : 'secondary',
+        action_id: 'tab_assistant',
+        label: 'Acta Assistant',
+        appearance: activeTab === 'assistant' ? 'primary' : 'secondary',
       },
       {
         type: 'button',
-        action_id: 'tab_templates',
-        label: 'Templates',
-        appearance: activeTab === 'templates' ? 'primary' : 'secondary',
+        action_id: 'tab_playbooks',
+        label: 'Playbooks (A0..A5)',
+        appearance: activeTab === 'playbooks' ? 'primary' : 'secondary',
       },
       {
         type: 'button',
-        action_id: 'tab_settings',
-        label: 'Settings',
-        appearance: activeTab === 'settings' ? 'primary' : 'secondary',
+        action_id: 'tab_connect',
+        label: 'Triple-MCP Connect',
+        appearance: activeTab === 'connect' ? 'primary' : 'secondary',
       },
+      ...(isStewardOrEditor
+        ? [
+            {
+              type: 'button',
+              action_id: 'tab_envelopes',
+              label: 'Envelopes',
+              appearance: activeTab === 'envelopes' ? 'primary' : 'secondary',
+            },
+            {
+              type: 'button',
+              action_id: 'tab_templates',
+              label: 'Templates',
+              appearance: activeTab === 'templates' ? 'primary' : 'secondary',
+            },
+            {
+              type: 'button',
+              action_id: 'tab_settings',
+              label: 'Settings',
+              appearance: activeTab === 'settings' ? 'primary' : 'secondary',
+            },
+          ]
+        : []),
       {
         type: 'link',
         label: 'Open /courses Academy',
@@ -135,20 +159,101 @@ export function buildStewardAdminBlocks(params: {
   auditEvents: StewardAuditEvent[];
   settings: StewardSettings;
   colsCount: number;
+  hasByokKey?: boolean;
+  lastAskResult?: StewardAskResult | null;
+  isStewardOrEditor?: boolean;
 }): any[] {
-  const { activeTab, templates, envelopes, auditEvents, settings, colsCount } = params;
+  const {
+    activeTab,
+    templates,
+    envelopes,
+    auditEvents,
+    settings,
+    colsCount,
+    hasByokKey = false,
+    lastAskResult = null,
+    isStewardOrEditor = true,
+  } = params;
   const activeCount = envelopes.filter((e) => e.status === 'ACTIVE').length;
   const pendingCount = envelopes.filter((e) => e.status === 'PENDING').length;
   const expiredCount = envelopes.filter((e) => e.status === 'EXPIRED').length;
 
   const blocks: any[] = [
-    { type: 'header', text: 'Acta Steward: Art. 4, Art. 14 & Role 20 Attestations' },
+    { type: 'header', text: 'Acta Steward: Art. 4, Assistant BYOK & Triple-MCP Connect' },
     {
       type: 'context',
-      text: `@vantages/acta-steward (${STEWARD_PLUGIN_ID} v${STEWARD_VERSION}) | Governance attestation records with RFC 8785 digests (internal governance record, not an eIDAS electronic signature). ${colsCount} collections visible.`,
+      text: `@vantages/acta-steward (${STEWARD_PLUGIN_ID} v${STEWARD_VERSION}) | ${colsCount} collections | Provider: ${settings.aiProvider} (${hasByokKey ? 'BYOK configured' : '0-cost deterministic index'})`,
     },
-    buildTabNavBlock(activeTab),
+    buildTabNavBlock(activeTab, isStewardOrEditor),
   ];
+
+  if (activeTab === 'assistant') {
+    blocks.push({
+      type: 'stats',
+      items: [
+        { label: 'Provider Mode', value: settings.aiProvider },
+        { label: 'BYOK Key', value: hasByokKey ? 'Configured (Encrypted)' : 'Not Required (0 Cr Index)' },
+        { label: 'Public POST /ask', value: settings.publicAskEnabled ? 'Enabled' : 'Disabled' },
+      ],
+    });
+    blocks.push({
+      type: 'form',
+      block_id: 'steward_assistant_form',
+      fields: [
+        {
+          type: 'text_input',
+          action_id: 'assistant_prompt',
+          label: 'Ask Acta Assistant (cited across published CMS entries)',
+          placeholder: 'Explain EU AI Act Art. 4 literacy duties or check sigil approval steps...',
+        },
+      ],
+      submit: { action_id: 'send_assistant_prompt', label: 'Ask Steward Assistant' },
+    });
+    if (lastAskResult) {
+      blocks.push({
+        type: 'section',
+        text: `**${lastAskResult.mode}** (digest \`${lastAskResult.rfc8785RetrievalDigest.slice(0, 12)}\`)\n\n${lastAskResult.answer.slice(0, 700)}`,
+      });
+    }
+    return blocks;
+  }
+
+  if (activeTab === 'playbooks') {
+    for (const pb of GOVERNANCE_10_ACTION_PLAYBOOKS) {
+      blocks.push({
+        type: 'section',
+        text: `**[${pb.profile}] ${pb.title}** (_Actions: ${pb.actions}_)\n${pb.prompt}`,
+      });
+      blocks.push({
+        type: 'actions',
+        elements: [
+          {
+            type: 'button',
+            action_id: `run_pb_${pb.id}`,
+            label: 'Run Playbook',
+            appearance: 'primary',
+          },
+        ],
+      });
+    }
+    return blocks;
+  }
+
+  if (activeTab === 'connect') {
+    const bundle = buildTripleMcpConnectBundle(settings.siteOrigin, STEWARD_PLUGIN_ID);
+    blocks.push({
+      type: 'fields',
+      fields: [
+        { label: 'Site MCP (Read/Draft Role 20)', value: bundle.siteMcpUrl },
+        { label: 'Governed Acta MCP', value: bundle.governedApiMcpUrl },
+        { label: 'Claude Desktop / App', value: bundle.claudeHint },
+        { label: 'VS Code / ChatGPT', value: `${bundle.vsCodeHint} | OAuth: ${bundle.oauthDiscoveryUrl}` },
+      ],
+    });
+    blocks.push({ type: 'code', language: 'jsonc', code: bundle.cursorJson });
+    blocks.push({ type: 'code', language: 'ts', code: bundle.widgetSnippet });
+    return blocks;
+  }
 
   if (activeTab === 'envelopes') {
     blocks.push({

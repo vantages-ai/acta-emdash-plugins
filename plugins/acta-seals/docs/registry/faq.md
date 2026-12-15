@@ -1,4 +1,4 @@
-<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.3 id=r_wrlaqngqttpwu6wv -->
+<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.4 id=r_wrlaqngqttpwu6wv -->
 **Q: What happens when a Role 20 Contributor or AI edits an already sealed entry?**
 Draft edits create `DRAFT_AHEAD` privately without mutating or breaking the live approved state until a Steward re-reviews the Field-Level Diff (`mcp/changes`) and re-approves or flags `VOIDED_ON_DRIFT`.
 

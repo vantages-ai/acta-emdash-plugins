@@ -2,7 +2,7 @@
   "schemaVersion": "acta_plugin_captures.v1",
   "slug": "acta-seals",
   "packageName": "@vantages/acta-seals",
-  "version": "1.10.3",
+  "version": "1.10.4",
   "banner": {
     "pngFile": "images/banner.png",
     "pngSha256": "a1bc1c5ac9ac2978f1afa29b717b40b4a19294eca820122e7405964dea81ca13",
@@ -10,7 +10,7 @@
     "width": 1200,
     "height": 630,
     "svgFile": "images/banner.svg",
-    "svgSha256": "98eed25c180bda71ac152a94f799d5a2ab770b1e85ac2f4a54df114288bfb6db"
+    "svgSha256": "b06f53cc909720e5d4760643573292e0920d61dc49800cd4a157405034ab686b"
   },
   "screenshots": [
     {

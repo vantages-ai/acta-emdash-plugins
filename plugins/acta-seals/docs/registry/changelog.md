@@ -1,5 +1,5 @@
-<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.3 id=r_wrlaqngqttpwu6wv -->
-Current live release: `@vantages/acta-seals v1.10.3` (`r_wrlaqngqttpwu6wv`, Bundle SHA-256 `f3cfd02e4cacf095...`).
+<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.4 id=r_wrlaqngqttpwu6wv -->
+Current live release: `@vantages/acta-seals v1.10.4` (`r_wrlaqngqttpwu6wv`, Bundle SHA-256 `7ec6002bd5814904...`).
 
 - `1.10.3`: Enforces Express Approve + Role 50 Steward publishing parity, hardened MCP tool consent descriptions, and zero-PII docket overview metrics.
 - `1.10.2`: Added `ping-intake` IndexNow-aligned governance submission clearinghouse route and `mcp/send-back` / `mcp/queue` review workflow.

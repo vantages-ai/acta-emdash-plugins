@@ -1,6 +1,6 @@
 # Cross-Plugin Connections -- Acta Seals in the Scan-to-Seal Living Loop
 
-<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.3 id=r_wrlaqngqttpwu6wv -->
+<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.4 id=r_wrlaqngqttpwu6wv -->
 
 The five VOS Acta EmDash plugins share clean data contracts without runtime tight coupling or Ring 0 core forks:
 

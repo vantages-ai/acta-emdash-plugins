@@ -1,4 +1,4 @@
-<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.3 id=r_wrlaqngqttpwu6wv -->
+<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.4 id=r_wrlaqngqttpwu6wv -->
 - **Least-Privilege Runtime:** Pure Web Standards / V8 Isolate (`zero node:*`, `zero @vos/core` imports).
 - **Outbound Hosts:** vantages.app.
 - **Authority Separation:** `Role.CONTRIBUTOR = 20` drafts remain `DRAFT_UNSEALED`; only Human Steward (`Role >= 40`) approves or publishes.

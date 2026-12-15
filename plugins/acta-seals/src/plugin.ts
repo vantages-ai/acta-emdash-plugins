@@ -74,17 +74,17 @@ const plugin: SandboxedPlugin = {
   hooks: {
     'plugin:install': async (_event: unknown, ctx: any) => {
       await scheduleActaSealsHourlySweep(ctx);
-      ctx?.log?.info?.('Acta Seals v1.10.3 installed');
+      ctx?.log?.info?.('Acta Seals v1.10.4 installed');
     },
     'plugin:activate': async (_event: unknown, ctx: any) => {
       await scheduleActaSealsHourlySweep(ctx);
-      ctx?.log?.info?.('Acta Seals v1.10.3 activated');
+      ctx?.log?.info?.('Acta Seals v1.10.4 activated');
     },
     'plugin:deactivate': async (_event: unknown, ctx: any) => {
       if (typeof ctx?.cron?.cancel === 'function') {
         await ctx.cron.cancel(ACTA_SEALS_CRON_TASK_NAME);
       }
-      ctx?.log?.info?.('Acta Seals v1.10.3 deactivated');
+      ctx?.log?.info?.('Acta Seals v1.10.4 deactivated');
     },
     'content:afterSave': async (event: any, ctx: any) =>
       safeRunNonBlockingHook(
@@ -135,7 +135,13 @@ const plugin: SandboxedPlugin = {
           const checklistCfg = await readChecklistAndMcpSettings(ctx);
           const targetContent = event?.content && typeof event.content === 'object' ? event.content : event;
           const col = String(event?.collection || targetContent?.collection || 'posts').toLowerCase();
-          if (!settings.watchedCollections.includes(col)) return undefined;
+          const isTenantClaimCol = col === 'sigil_claims' || col === 'ec_sigil_claims';
+          if (
+            !settings.watchedCollections.includes(col) &&
+            !(settings.clientAttestationMode === 'enforce_for_tenant_claims' && isTenantClaimCol)
+          ) {
+            return undefined;
+          }
           const entryId = String(targetContent?.id || event?.id || '').trim();
           if (!entryId) return undefined;
           const key = `${col}:${entryId}`;
@@ -179,6 +185,19 @@ const plugin: SandboxedPlugin = {
             String(record.requester).toLowerCase() === String(record.approvedBy).toLowerCase()
           ) {
             reason = 'Acta Gate: approval requires a separate reviewer from the requester.';
+          } else if (
+            settings.clientAttestationMode === 'enforce_for_tenant_claims' &&
+            !(record.stewardOverride && record.expressApproval === true && record.art14Attested === true) &&
+            Boolean(
+              targetContent?.tenantId ||
+                targetContent?.tenant_id ||
+                targetContent?.room_id ||
+                col === 'sigil_claims' ||
+                col === 'ec_sigil_claims'
+            ) &&
+            record.clientAttestedDigest !== candidateDigest
+          ) {
+            reason = 'Acta Gate: Role 30 Client Attestation of current digest is required for tenant Room claims.';
           }
 
           if (reason) {

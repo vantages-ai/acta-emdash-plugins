@@ -1,6 +1,6 @@
 # Getting Started with Acta Seals (`@vantages/acta-seals`)
 
-<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.3 id=r_wrlaqngqttpwu6wv -->
+<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.4 id=r_wrlaqngqttpwu6wv -->
 
 ## Prerequisites & Cost Posture (`1 EUR = 10 VOS Credits`)
 

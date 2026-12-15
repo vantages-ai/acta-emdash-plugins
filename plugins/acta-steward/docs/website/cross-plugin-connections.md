@@ -1,6 +1,6 @@
 # Cross-Plugin Connections -- Acta Steward in the Scan-to-Seal Living Loop
 
-<!-- SYNC:VERSION_HEADER slug=acta-steward version=1.9.0 id=r_ieznhgeueemaotfd -->
+<!-- SYNC:VERSION_HEADER slug=acta-steward version=1.9.1 id=r_ieznhgeueemaotfd -->
 
 The five VOS Acta EmDash plugins share clean data contracts without runtime tight coupling or Ring 0 core forks:
 

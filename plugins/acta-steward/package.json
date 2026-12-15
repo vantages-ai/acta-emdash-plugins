@@ -1,6 +1,6 @@
 {
   "name": "@vantages/acta-steward",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "type": "module",
   "description": "EU AI Act Art. 4 / Art. 14 / Role 20 governance attestation records, RFC 8785 digests, and EmDash Docs MCP helper.",
   "main": "./backend.js",

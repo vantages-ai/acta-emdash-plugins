@@ -1,6 +1,6 @@
-# Settings, Routes & MCP Reference -- Acta Seals (`v1.10.3`)
+# Settings, Routes & MCP Reference -- Acta Seals (`v1.10.4`)
 
-<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.3 id=r_wrlaqngqttpwu6wv -->
+<!-- SYNC:VERSION_HEADER slug=acta-seals version=1.10.4 id=r_wrlaqngqttpwu6wv -->
 
 ## Plugin Settings (`settingsSchema`)
 
@@ -16,6 +16,7 @@
 - `governanceUrlRules` (`string`, default: ``) -- URL rules (advanced)
 - `checklistMode` (`select`, default: `observe`) -- Pre-Publish Checklist Mode (F7)
 - `holdAiMcpPublishes` (`boolean`, default: `true`) -- Hold AI / MCP automated publishes for Role >= 40 human approval
+- `clientAttestationMode` (`select`, default: `advisory`) -- Role 30 Client Attestation Policy
 - `retentionDays` (`number`, default: `365`) -- Audit History Retention Window (days)
 
 ## Registered Sandbox Routes (`13`)

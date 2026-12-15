@@ -1,6 +1,6 @@
 {
   "name": "@vantages/acta-seals",
-  "version": "1.10.3",
+  "version": "1.10.4",
   "type": "module",
   "description": "Hash-Locked Publishing, human-reviewed approval gates, review freshness, content expiry, and tamper-evident cryptographic seals for EmDash.",
   "main": "./backend.js",

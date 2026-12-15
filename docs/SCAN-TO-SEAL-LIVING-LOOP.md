@@ -9,8 +9,8 @@ This shared architecture document maps how the five first-party EmDash Governanc
 | 0. Intake Sizing | `@vantages/acta-calculators` (`1.9.0`) | 4-tier EU AI Act risk tier + Art. 99 ceiling + RFC 8785 `calculator_quotes` | Strictly quote-only (`0 Cr`, `allowedHosts: []`) |
 | 1. Readiness & Drift | `@vantages/acta-radar` (`1.9.2`) | 5-Tab Investigate, domain ownership verification, `90d/13mo` receipts, Drift Sentinel | Per-hop SSRF validation, zero HTML body stored |
 | 2. Draft Authoring | `@vantages/acta-remix` (`1.9.0`) | E1..E6 versioned RFC 8785 `remix_templates` + CAS idempotent `remix_drafts` | Clamped to `DRAFT_UNSEALED` (`no content:publish`) |
-| 3. Steward Attestation | `@vantages/acta-steward` (`1.9.0`) | Art. 4 / Art. 14 training & oversight envelopes (`steward_envelopes`) | Zero-PII `attestation-status`, non-eIDAS disclosure |
-| 4. Publish Interlock & Seal | `@vantages/acta-seals` (`1.10.3`) | Four-eyes approval, Field-Level Diff (`mcp/changes`), HLP gate, FIPS 204 trigger | Auto-revokes on drift (`VOIDED_ON_DRIFT`) |
+| 3. Steward Attestation | `@vantages/acta-steward` (`1.9.1`) | Art. 4 / Art. 14 training & oversight envelopes (`steward_envelopes`) | Zero-PII `attestation-status`, non-eIDAS disclosure |
+| 4. Publish Interlock & Seal | `@vantages/acta-seals` (`1.10.4`) | Four-eyes approval, Field-Level Diff (`mcp/changes`), HLP gate, FIPS 204 trigger | Auto-revokes on drift (`VOIDED_ON_DRIFT`) |
 
 ## Proof-of-Source Living Passports (`RULE-SHOWCASE-ONTOLOGY`)
 

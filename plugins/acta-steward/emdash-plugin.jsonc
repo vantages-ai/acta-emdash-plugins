@@ -2,7 +2,7 @@
   "$schema": "https://emdashcms.com/schemas/plugin/v1.json",
   "slug": "acta-steward",
   "name": "Acta Steward",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "publisher": "did:web:vantages.app",
   "repo": "https://github.com/vantages-ai/acta-emdash-plugins",
   "license": "Apache-2.0",
@@ -24,9 +24,17 @@
   "description": "EU AI Act Art. 4 / Art. 14 / Role 20 governance attestation records, RFC 8785 digests, and EmDash Docs MCP helper.",
   "capabilities": [
     "content:read",
-    "schema:read"
+    "schema:read",
+    "admin.editor-draft:read",
+    "admin.editor-draft:patch",
+    "network:request"
   ],
-  "allowedHosts": [],
+  "allowedHosts": [
+    "api.openai.com",
+    "api.anthropic.com",
+    "api.cloudflare.com",
+    "gateway.ai.cloudflare.com"
+  ],
   "storage": {
     "steward_art4": {
       "indexes": []
@@ -54,6 +62,17 @@
         "eventType",
         "createdAt"
       ]
+    },
+    "steward_search_index": {
+      "indexes": [
+        "collection",
+        "slug"
+      ]
+    },
+    "steward_rate_limits": {
+      "indexes": [
+        "actorKey"
+      ]
     }
   },
   "admin": {
@@ -70,6 +89,32 @@
         "id": "steward-progress",
         "title": "Art. 4 Steward Progress",
         "size": "half"
+      }
+    ],
+    "editorPanels": [
+      {
+        "id": "steward-editor-assistant",
+        "title": "Acta Steward Assistant",
+        "route": "editor/assistant",
+        "collections": [
+          "posts",
+          "pages",
+          "docs",
+          "listings",
+          "atlas"
+        ],
+        "draft": {
+          "read": {
+            "fields": [
+              "summary"
+            ]
+          },
+          "patch": {
+            "fields": [
+              "summary"
+            ]
+          }
+        }
       }
     ],
     "settingsSchema": {
@@ -96,6 +141,63 @@
         "default": 5,
         "min": 1,
         "max": 15
+      },
+      "aiProvider": {
+        "type": "select",
+        "label": "Assistant AI Provider (BYOK or Deterministic Zero-LLM)",
+        "default": "deterministic_local",
+        "options": [
+          {
+            "label": "Deterministic Cited Index (0 LLM cost)",
+            "value": "deterministic_local"
+          },
+          {
+            "label": "OpenAI (BYOK api.openai.com)",
+            "value": "openai"
+          },
+          {
+            "label": "Anthropic (BYOK api.anthropic.com)",
+            "value": "anthropic"
+          },
+          {
+            "label": "Cloudflare AI Gateway (BYOK)",
+            "value": "cloudflare_gateway"
+          }
+        ]
+      },
+      "aiApiKey": {
+        "type": "secret",
+        "label": "BYOK LLM API Key (Encrypted)"
+      },
+      "aiModel": {
+        "type": "string",
+        "label": "BYOK Model Identifier",
+        "default": "gpt-4.1-mini"
+      },
+      "authorityMode": {
+        "type": "select",
+        "label": "Editor Panel Authority Mode",
+        "default": "propose_with_approval",
+        "options": [
+          {
+            "label": "Propose Draft Patch (Human-Reviewed)",
+            "value": "propose_with_approval"
+          },
+          {
+            "label": "Read-Only Advisory",
+            "value": "read_only"
+          }
+        ]
+      },
+      "publicAskEnabled": {
+        "type": "boolean",
+        "label": "Enable Public Cited POST /ask Route",
+        "default": true
+      },
+      "siteOrigin": {
+        "type": "string",
+        "label": "Canonical Site Origin (for Triple-MCP Connect)",
+        "default": "https://vantages.app"
       }
     }
   },
